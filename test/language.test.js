@@ -278,7 +278,7 @@ test('migration: existing SQLite database syncs catalogue, keeps user data', asy
   try {
     const health = await call(started.url, 'GET', '/api/health');
     assert.equal(health.json.schemaVersion, 3);
-    assert.equal(health.json.version, '1.2.0');
+    assert.equal(health.json.version, '1.3.0');
 
     // 17 newly inserted + income-certificate still hidden (is_active kept).
     const pub = await call(started.url, 'GET', '/api/services');

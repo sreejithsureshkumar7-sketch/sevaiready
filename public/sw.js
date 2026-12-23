@@ -2,7 +2,7 @@
 /* SevaiReady service worker — offline shell + service-guide catalogue only.
    NEVER caches auth/account/admin data or any write request. Personal data
    (checklists, trackers, reports, feedback) always needs the network. */
-var CACHE = 'sevaiready-v1.2.0';
+var CACHE = 'sevaiready-v1.3.0';
 var SHELL = ['/', '/index.html', '/app.js', '/styles.css',
   '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 var CATALOGUE = [/^\/api\/services$/, /^\/api\/services\/[^/]+$/,

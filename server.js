@@ -338,7 +338,7 @@ async function createServer(options = {}) {
       // ================= public: health / catalog / stats =================
       if (method === 'GET' && pathname === '/api/health') {
         return sendJson(res, 200, {
-          ok: true, app: 'SevaiReady', version: '1.2.0', dbMode: db.mode, schemaVersion: db.schemaVersion,
+          ok: true, app: 'SevaiReady', version: '1.3.0', dbMode: db.mode, schemaVersion: db.schemaVersion,
           time: new Date().toISOString(),
         });
       }

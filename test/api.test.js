@@ -1178,3 +1178,51 @@ test('real-world frontend wiring: trust pages, centre finder, install, offline, 
   assert.match(appJs, /trustStrip\(\)/, 'trust strip on home/legal');
   assert.match(appJs, /centreFinderCard\(/, 'centre finder present');
 });
+
+test('plain utility design scan: flat, one primary, no AI-look (DESIGN section 16)', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'public', 'styles.css'), 'utf8');
+  const appJs = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+  const manifest = fs.readFileSync(path.join(ROOT, 'public', 'manifest.webmanifest'), 'utf8');
+  const icon = fs.readFileSync(path.join(ROOT, 'public', 'icon.svg'), 'utf8');
+  // No gradients / glow anywhere in the frontend.
+  for (const [name, content] of [['styles.css', css], ['app.js', appJs], ['index.html', indexHtml]]) {
+    assert.ok(!/gradient\s*\(/i.test(content), `${name}: no gradient functions`);
+    assert.ok(!/box-shadow:[^;]*(0 0|glow)/i.test(content), `${name}: no glow shadow`);
+  }
+  assert.match(css, /--shadow-card:none/, 'cards are flat, no shadow');
+  // Old decorated palette is gone everywhere it was visible.
+  for (const old of ['#FFFBF2', '#FFF3DC', '#FFE9A8', '#9A3B00', '#073D27', '#0B5D3B', '#FEF3C7']) {
+    for (const [name, content] of [['styles.css', css], ['index.html', indexHtml], ['manifest', manifest], ['icon.svg', icon]]) {
+      assert.ok(!content.toUpperCase().includes(old), `${name}: old colour ${old} removed`);
+    }
+  }
+  // One primary; accent is the same colour, not a second brand colour.
+  const token = (name) => (css.match(new RegExp(`${name}:(#[0-9A-Fa-f]{6})`)) || [])[1];
+  assert.equal(token('--color-primary'), '#14532D');
+  assert.equal(token('--color-accent'), token('--color-primary'), 'single brand colour');
+  assert.equal(token('--color-bg'), '#F4F5F6', 'neutral grey page');
+  assert.equal(token('--color-header-bg'), '#FFFFFF', 'white header, no dark banner');
+  assert.ok(manifest.includes('#14532D') && indexHtml.includes('#14532D'), 'PWA theme = primary');
+  // Small consistent radius; pills only for the progress track.
+  for (const name of ['--radius-sm', '--radius-md', '--radius-lg']) {
+    const px = Number((css.match(new RegExp(`${name}:(\\d+)px`)) || [])[1]);
+    assert.ok(px >= 4 && px <= 8, `${name} ${px}px within 4-8`);
+  }
+  assert.ok(!/\.chip\{[^}]*radius-pill/.test(css), 'chips are not pills');
+  assert.ok(!/\.badge\{[^}]*radius-pill/.test(css), 'badges are not pills');
+  assert.ok(!/\.lang-btn\{[^}]*radius-pill/.test(css), 'language toggle is not a pill');
+  // 1px borders on panels/controls (no thick decorated outlines).
+  assert.match(css, /\.card\{[^}]*border:1px solid var\(--color-border\)/);
+  assert.match(css, /\.btn\{[^}]*border:1px solid var\(--color-primary\)/);
+  assert.match(css, /\.input[^{]*\{[^}]*border:1px solid var\(--color-border-strong\)/);
+  // No emoji icons in the frontend; inline SVG line icons only.
+  const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}]/u; // pictographs; plain text ticks in share text are not emoji icons
+  assert.ok(!emoji.test(appJs), 'app.js: no emoji');
+  assert.ok(!emoji.test(indexHtml), 'index.html: no emoji');
+  assert.match(appJs, /createElementNS\('http:\/\/www\.w3\.org\/2000\/svg','svg'\)/, 'SVG line icons');
+  // Owner button sizes unchanged by the redesign.
+  assert.match(css, /--button-height:46px/);
+  assert.match(css, /--tap-min:44px/);
+  assert.match(css, /--input-height:48px/);
+});

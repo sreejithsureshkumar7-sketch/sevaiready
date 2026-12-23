@@ -566,35 +566,33 @@ Usable at **200% browser zoom** and 200% text-only zoom: no clipped labels, butt
 
 ## 10. Exact CSS Variable Names (Frontend must use these — no renames)
 
+> Values updated 23 Dec 2026 night by the plain utility redesign, §16 (supersedes §7 colour/shape values; variable names unchanged).
+
 Frontend defines all of these on `:root` and uses **only** these names for the corresponding values (Testing greps for them, §12):
 
 ```css
 :root{
-  /* colour */
-  --color-bg:#FFFBF2; --color-surface:#FFFFFF; --color-surface-muted:#FFF3DC;
-  --color-text:#1A1A1A; --color-text-muted:#4A4438;
-  --color-header-bg:#073D27; --color-header-accent:#FFE9A8;
-  --color-primary:#0B5D3B; --color-primary-hover:#084A2F; --color-primary-soft:#E3F2E8;
+  --color-bg:#F4F5F6; --color-surface:#FFFFFF; --color-surface-muted:#ECEEF0;
+  --color-text:#1B1F23; --color-text-muted:#4B5563;
+  --color-header-bg:#FFFFFF; --color-header-accent:#4B5563;
+  --color-primary:#14532D; --color-primary-hover:#0F4023; --color-primary-soft:#E7EFE9;
   --color-on-primary:#FFFFFF;
-  --color-accent:#9A3B00; --color-accent-soft:#FEF3C7;
-  --color-danger:#B42318; --color-danger-soft:#FEECEB;
-  --color-success:#067647; --color-success-soft:#E6F4EA;
-  --color-warning-text:#7A2E0E; --color-warning-soft:#FFF4E5;
-  --color-info:#175CD3; --color-info-soft:#EFF4FF;
-  --color-border:#D6CDBB; --color-border-strong:#7A7261; --color-focus:#175CD3;
-  /* type */
+  --color-accent:#14532D; --color-accent-soft:#FFFFFF;
+  --color-danger:#B42318; --color-danger-soft:#FDF0EF;
+  --color-success:#137333; --color-success-soft:#E8F3EC;
+  --color-warning-text:#7A4D00; --color-warning-soft:#FBF3E2;
+  --color-info:#1D4E89; --color-info-soft:#EBF1F8;
+  --color-border:#D4D9DE; --color-border-strong:#6E7781; --color-focus:#1D4E89;
   --font-family:"Noto Sans Tamil","Tamil Sangam MN","Latha","Nirmala UI",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-size-body:18px; --font-size-secondary:16px; --font-size-min:15px;
   --font-size-h1:28px; --font-size-h2:22px; --font-size-h3:19px;
   --font-size-charge:34px; --font-size-stat:30px;
   --line-height-body:1.55; --line-height-heading:1.3;
-  /* spacing / shape */
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
   --space-5:24px; --space-6:32px; --space-7:48px; --space-8:64px;
-  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-pill:999px;
-  --shadow-card:0 1px 3px rgba(26,26,26,.10),0 4px 14px rgba(26,26,26,.06);
-  --shadow-raised:0 6px 24px rgba(26,26,26,.14);
-  /* targets / layout */
+  --radius-sm:4px; --radius-md:6px; --radius-lg:8px; --radius-pill:999px;
+  --shadow-card:none;
+  --shadow-raised:0 2px 8px rgba(27,31,35,.18);
   --tap-min:44px; --button-height:46px; --input-height:48px;
   --bottom-nav-height:60px; --content-max:1120px; --reading-max:760px;
   --bp-sm:480px; --bp-md:768px; --bp-lg:1024px; --bp-xl:1280px;
@@ -842,3 +840,126 @@ UI/UX Designer Team brief, before Frontend/Backend/Database/Testing:
   Tanglish toggle or display strings), full test suite green on
   SQLite + Postgres (pg-mem), and a local production smoke check in
   both languages (health, 18 services, English search, Tamil search).
+
+---
+
+## 16. Plain Service-Utility Redesign (23 Dec 2026 night — Owner: apps look AI-made)
+
+UI/UX Designer Team brief, before Frontend. Layout, flows, features,
+English | தமிழ், all 18 services/fees and the owner button sizes
+(primary 46px, chips/nav 44px, inputs 48px, §14.0) do not change.
+Only the visual language changes: from a warm, decorated product look
+to the plain look of a real service utility.
+
+### 16.1 Reference analysis — real service / government utility apps
+
+Patterns observed across the utilities common people already use
+(Tamil Nadu e-Sevai citizen portal, UMANG, DigiLocker, IRCTC-style
+booking/service pages, and GOV.UK as the plain-language utility
+reference). These are pattern observations, not copied branding —
+SevaiReady must never look like an official government site:
+
+- **White or light-grey page, white content panels.** No cream/paper
+  tint, no coloured page background. Content is separated by thin
+  grey borders and spacing, not by floating shadowed cards.
+- **One institutional colour** used sparingly: header rule, links,
+  primary buttons, selected states. Everything else is black/grey
+  text on white. Colour is information, never decoration.
+- **Plain header:** white bar, service name in text, simple worded
+  navigation with an underline for the current section. No dark
+  banner, no accent-coloured tagline, no pill navigation.
+- **Lists, not tiles:** services are rows with a title, one line of
+  grey detail, and a chevron/action word — like a service list on a
+  portal, scannable by elderly users.
+- **Rectangular controls:** buttons, inputs, filters and status
+  labels have small (4–6px) corners. Pills everywhere read as a
+  consumer/AI product, not a utility.
+- **Alerts are panels with a thick left rule** in the semantic
+  colour (red/amber/blue/green) on a pale tint or white — the
+  standard government-alert pattern — not fully coloured cards.
+- **Tables and forms look like forms:** grey header row, hairline
+  row borders, 1px input borders, labels above fields, one primary
+  action per screen section, secondary actions plain/white.
+- **No decoration:** no gradients, glow, glass, emoji icons,
+  illustration heroes or marketing stat tiles. Line icons only,
+  always beside a word. Trust comes from source + date + plain
+  wording, not from colour.
+
+### 16.2 Design system (supersedes §7 values; tokens in §10)
+
+- **One primary:** deep green `#14532D` (hover `#0F4023`, soft tint
+  `#E7EFE9`). Why green, and why this green: "ready / go" is the
+  product's one idea (go ready, tick done, charge confirmed); green
+  is also deliberately **not** the blue of TN e-Sevai/UMANG-style
+  official portals, so nobody mistakes SevaiReady for the government
+  site itself. It is dark and desaturated — an institutional green,
+  not a bright app green. White text on it is 9.11:1.
+- **Neutrals do the rest:** page `#F4F5F6`, panels `#FFFFFF`, muted
+  panel `#ECEEF0`, text `#1B1F23` (15.19:1 on page), muted text
+  `#4B5563` (6.92:1 on page), borders `#D4D9DE`, strong border
+  `#6E7781` (4.55:1, for inputs/filters). The old cream background,
+  dark-green header band and yellow header accent are removed.
+- **Semantic colours only, only where they mean something:**
+  danger `#B42318`, warning `#7A4D00`, info `#1D4E89`, success
+  `#137333`, each with a pale tint for alert panels. The old orange
+  "accent" for money is gone — the official charge is plain dark
+  text on white with a green left rule; the amount itself is the
+  emphasis. `--color-accent` now equals the primary so no second
+  brand colour exists. Focus ring is info blue, 3px, offset 2px.
+- **Flat:** no gradients, no glow, `--shadow-card:none`; one small
+  shadow remains only under modal/toast/speech bar (things that
+  genuinely float). 1px borders everywhere; 3–4px coloured rules
+  only for header, alerts, charge/red-flag/centre panels, current
+  nav and stat tops.
+- **Shape:** one radius scale — 4px controls/labels, 6px panels,
+  8px modal. Pills survive only on the progress track. Chips,
+  badges, language toggle and back link are rectangular/plain.
+- **Type:** unchanged family and scale (body 18px, secondary 16px,
+  min 15px, h1 28 / h2 22 / h3 19, charge 34px) for elderly
+  readability; weights calmed from 800 to 700 headings / 600 labels.
+- **Spacing:** unchanged 4/8px scale (§10). Button sizes unchanged:
+  primary 46px, chips/nav/language 44px, inputs 48px, bottom nav
+  60px (§14.0 owner fix stays).
+- **Icons:** existing inline SVG line icons only, `currentColor`,
+  always with a word. No emoji icons anywhere.
+- **Dark mode:** none exists in the app and none is added — a plain
+  light utility theme matches the reference services and keeps
+  print/forced-colours behaviour simple. (Honest limit, §16.4.)
+
+### 16.3 What changes on every screen (Frontend checklist)
+
+- Header/footer/bottom nav: white header with 4px primary top rule,
+  primary wordmark + grey "by CodeQor", underline current nav;
+  segmented rectangular English | தமிழ் toggle; grey footer with
+  plain underlined links; bottom nav current item = primary text +
+  top rule, no tinted pill.
+- Home/search/services: plain heading + search box, rectangular
+  filter chips, service rows (white, 1px border, title underlines
+  on hover), trust strip as a bordered text row with check icons —
+  no tinted trust pills.
+- Service detail/checklist: charge panel white + green rule, dark
+  amount; red-flag panel white + red rule; checklist rows 1px,
+  ticked = soft green tint; thin progress bar.
+- Tracker/reports/feedback/auth/account/admin: same panels, forms,
+  badges and banners; admin table gets a grey header row; due /
+  overdue cards use a left rule instead of a full tint.
+- Privacy/Terms/About, boot splash, offline bar, empty/error/
+  loading states: same plain panels and left-rule alerts; boot
+  note is a warning-rule panel, not a coloured box.
+- Print: unchanged behaviour (black on white, chrome hidden).
+  PWA theme/background and app icon updated to the new palette
+  (flat primary square, white document, green tick, grey lines —
+  no cream/yellow/orange).
+
+### 16.4 Acceptance (Testing)
+
+- Design scan test: no `gradient`, no glow/shadow on cards, no
+  emoji in `public/`, old cream/yellow/orange hexes gone, radius
+  tokens ≤8px, primary token is the single brand colour, button
+  size tokens unchanged (46/44/48).
+- §10 token-match test stays green; full suite green; local
+  production smoke (health, 18 services, English + Tamil search).
+- Honest limits: no dark mode (not present before, not added);
+  reference analysis is pattern-level from known utility design,
+  not a pixel audit of live portals; final look still needs the
+  owner's phone check after redeploy approval.

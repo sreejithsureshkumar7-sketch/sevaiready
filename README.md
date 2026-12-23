@@ -5,9 +5,9 @@
 
 **Complete project. Live at https://sevaiready-codeqor.onrender.com
 (deployed by Sreejith himself, 23 Dec 2026, Render free + Neon free
-Postgres). v1.2.0 English/Tamil-only language update below is local
-only — redeploy needs Sreejith's approval; nothing here
-pushes/deploys by itself.**
+Postgres). v1.3.0 plain service-utility redesign below (and the
+v1.2.0 English/Tamil-only update) is local only — redeploy needs
+Sreejith's approval; nothing here pushes/deploys by itself.**
 
 Built 23 December 2026 by Sreejith's Full Stack Developer Company Team
 (Manager: Muse; Project Manager, UI/UX Designer, Frontend, Backend,
@@ -254,6 +254,38 @@ table (schema v2), existing Neon data + 18-service catalogue untouched.
   over 90 days old. No fee was changed or
   invented in this upgrade.
 
+## v1.3.0 Plain service-utility redesign (23 Dec 2026 night)
+
+Owner feedback: the apps look AI-made. UI/UX brief first
+(DESIGN.md §16: reference analysis of real service/government
+utility apps + design system), then Frontend. Visual language only —
+all features, English | தமிழ், 18 services/fees, PWA offline and the
+owner button sizes (primary 46px, chips/nav 44px, inputs 48px) are
+unchanged. No backend/schema change.
+
+- **One primary colour:** deep institutional green `#14532D`
+  ("ready / go"; deliberately not official-portal blue, so nobody
+  mistakes SevaiReady for a government site). Neutral greys do the
+  rest: page `#F4F5F6`, white panels, `#1B1F23` text. Semantic
+  colours (danger/warning/info/success) only where they mean
+  something. The cream background, dark-green header band, yellow
+  accents and orange money colour are removed.
+- **Flat like a real utility:** white header with a thin green top
+  rule and underline navigation, rectangular buttons/chips/badges
+  (4–6px radius, no pills), 1px borders, no card shadows, no
+  gradients/glow, alerts as pale panels with a thick left rule,
+  charge shown as plain dark text on white, trust strip as a plain
+  bordered text row, grey footer with underlined links, admin table
+  with a grey header row. Inline SVG line icons only, no emoji.
+- **Every screen** uses the same system: home/search, service
+  detail/checklist, tracker, auth/account, reports/feedback, admin,
+  Privacy/Terms/About, boot/offline/empty/error, print. App icon,
+  PWA theme/background updated to the new palette. No dark mode
+  existed and none was added.
+- **Tests:** new design-scan test (no gradients/glow/emoji, old
+  palette gone, single primary, radius 4–8px, 1px borders, button
+  sizes unchanged). Result below.
+
 ## v1.2.0 English/Tamil-only language update (23 Dec 2026 night)
 
 Owner instruction: full English and Tamil only, no Tanglish, no other
@@ -400,7 +432,7 @@ Optional config: copy `.env.example` to `.env` and set your own values:
 npm test
 ```
 
-Result on 23 Dec 2026 (v1.2.0): **52 tests, 52 pass, 0 fail** (SQLite/API + Postgres pg-mem + language audit/migration).
+Result on 23 Dec 2026 (v1.3.0): **53 tests, 53 pass, 0 fail** (SQLite/API + Postgres pg-mem + language audit/migration + plain-utility design scan).
 (`node --test test/api.test.js test/postgres.test.js test/language.test.js` — ephemeral port, in-memory DB via
 `createServer` options, random test passwords, admin via options, no
 real personal data.)
@@ -439,15 +471,15 @@ words, so "varumaanam"/"varumanam" and "saathi"/"sathi" spellings all
 find their service. No test was weakened; the suite went 27/28 →
 28/28.
 
-Manual smoke test also passed (v1.2.0, both languages): temporary
+Manual smoke test also passed (v1.3.0, both languages): temporary
 SQLite database, `GET /` → 200 HTML with the English + Tamil boot
-message, `GET /api/health` → version 1.2.0, schemaVersion 3,
+message, `GET /api/health` → version 1.3.0, schemaVersion 3,
 `GET /api/services` → 18 services, English search
 `q=income certificate` and Tamil search `q=வருமானம்` both find
 income-certificate (hidden keyword `q=varumaanam` also still works);
 clean shutdown, smoke database deleted afterwards.
 
-## Deploy (live; v1.2.0 redeploy = owner approval next)
+## Deploy (live; v1.3.0 redeploy = owner approval next)
 
 SevaiReady went live 23 Dec 2026 on the Render free + Neon free
 Postgres route, deployed by Sreejith himself:
