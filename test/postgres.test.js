@@ -108,7 +108,7 @@ test('postgres: health dbMode postgres, catalogue 18 seeds, samples off (approve
   assert.equal(health.json.ok, true);
   assert.equal(health.json.app, 'SevaiReady');
   assert.equal(health.json.dbMode, 'postgres');
-  assert.equal(health.json.schemaVersion, 1);
+  assert.equal(health.json.schemaVersion, 2);
 
   const services = await get('/api/services');
   assert.equal(services.status, 200);
@@ -497,5 +497,41 @@ test('postgres: sample seeding only when flag on, and never duplicated', async (
   } finally {
     await stop(started.srv);
     await poolOn.end();
+  }
+});
+
+test('postgres: feedback correction flow, redaction, admin resolve, restart-safe', async () => {
+  const marker = `pg-fb-${crypto.randomBytes(4).toString('hex')}`;
+  const created = await post('/api/feedback', {
+    kind: 'correction', service_slug: 'income-certificate',
+    message: `${marker} charge check pannunga, call 98765 43210`,
+    contact_email: 'pg-feedback@test.example',
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.json.feedback.status, 'new');
+  assert.ok(!created.json.feedback.message.includes('98765'), 'phone redacted on postgres');
+  assert.equal(created.json.feedback.contact_email, undefined, 'reply email not echoed');
+  await ensureAdmin();
+  const queue = await get('/api/admin/feedback?status=new', { cookie: adminCookie });
+  const item = queue.json.feedback.find((f) => f.message.includes(marker));
+  assert.ok(item, 'admin sees feedback');
+  assert.equal(item.contact_email, 'pg-feedback@test.example');
+  const resolved = await patch(`/api/admin/feedback/${item.id}`,
+    { status: 'resolved' }, { cookie: adminCookie });
+  assert.equal(resolved.status, 200);
+  assert.equal(resolved.json.feedback.status, 'resolved');
+  // Additive v2 table survives a restart on the same pool; catalogue intact.
+  const restarted = await startOnPool(pool);
+  try {
+    assert.equal((await req('GET', '/api/services', {}, restarted.url)).json.total, 18);
+    const admin2 = await login(ADMIN_EMAIL, ADMIN_PASSWORD, restarted.url);
+    const after = await req('GET', '/api/admin/feedback?status=resolved',
+      { cookie: admin2.cookie }, restarted.url);
+    assert.ok(after.json.feedback.some((f) => f.message.includes(marker)),
+      'feedback survives restart');
+    assert.equal((await req('DELETE', `/api/admin/feedback/${item.id}`,
+      { cookie: admin2.cookie }, restarted.url)).status, 200);
+  } finally {
+    await stop(restarted.srv);
   }
 });

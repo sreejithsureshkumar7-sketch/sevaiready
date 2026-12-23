@@ -235,7 +235,54 @@ var STR = {
   closeWord:['மூடுங்க','Close pannunga','Close'],
   printedOn:['அச்சிட்ட நாள்','Printed','Printed'],
   sessionExpired:['மீண்டும் உள்நுழையுங்க.','Thirumba login pannunga.','Please log in again.'],
-  langChanged:['மொழி மாத்தியாச்சு','Mozhi maathiyachu','Language changed']
+  langChanged:['மொழி மாத்தியாச்சு','Mozhi maathiyachu','Language changed'],
+  wakeHint:['முதல் முறை / தூங்கின பிறகு திறக்க கொஞ்சம் நேரம் ஆகும். காத்திருங்க.','First open / sleep apram open panna konjam time aagum. Wait pannunga.','First open, or after sleep, may take a little time. Please wait.'],
+  offlineNow:['இணையம் இல்ல. சேமிச்ச வழிகாட்டி திறக்கலாம்; சேமிக்க/அனுப்ப இணையம் வேணும்.','Internet illa. Save aana guide open aagalam; save/send panna internet venum.','No internet. Saved guides may open; saving/sending needs internet.'],
+  trustNoGov:['அரசு வலைதளம் இல்ல','Government website illa','Not a government website'],
+  trustNoPay:['இங்க பணம் கட்ட முடியாது','Inga panam katta mudiyadhu','No payment here'],
+  trustNoSecret:['ஆதார் / OTP கேக்க மாட்டோம்','Aadhaar / OTP ketka maattom','We never ask Aadhaar / OTP'],
+  trustGuest:['Login இல்லாம பாக்கலாம்','Login illama paakalam','No login needed to browse'],
+  privacyWord:['தனியுரிமை','Privacy','Privacy'],
+  termsWord:['விதிகள் / பொறுப்பு','Terms / Disclaimer','Terms / Disclaimer'],
+  aboutWord:['SevaiReady பத்தி','SevaiReady pathi','About'],
+  feedbackWord:['கருத்து / திருத்தம்','Feedback / Correction','Feedback / Correction'],
+  correctionBtn:['இந்த தகவல் தப்புனா சொல்லுங்க','Indha info thappu-na sollunga','Tell us if this info is wrong'],
+  feedbackTitle:['கருத்து / திருத்தம் அனுப்புங்க','Feedback / correction anuppunga','Send feedback / correction'],
+  feedbackIntro:['தப்பான கட்டணம், ஆவணம், இல்ல app பிரச்சனை — இங்க சொல்லுங்க. Login தேவையில்ல. இது public-ஆ வராது.','Thappaana charge, paper, illa app problem — inga sollunga. Login thevai illa. Idhu public-a varadhu.','Wrong charge, document, or an app problem — tell us here. No login needed. This is not published.'],
+  feedbackKind:['என்ன விஷயம்?','Enna vishayam?','What is it about?'],
+  kindCorrection:['தகவல் தப்பு / திருத்தம்','Info thappu / correction','Wrong info / correction'],
+  kindApp:['App பிரச்சனை','App problem','App problem'],
+  kindReport:['Report-ல பிரச்சனை','Report-la problem','Problem with a report'],
+  kindOther:['வேற','Vera','Other'],
+  feedbackMessage:['என்ன தப்பு / என்ன வேணும்?','Enna thappu / enna venum?','What is wrong / what do you need?'],
+  feedbackEmail:['பதில் வேணும்னா email (optional)','Reply venum-na email (optional)','Email for a reply (optional)'],
+  feedbackSend:['அனுப்புங்க','Anuppunga','Send'],
+  feedbackSent:['Feedback அனுப்பியாச்சு. நன்றி! சரிபார்த்து சரி பண்ணுவோம்.','Feedback anupiyachu. Nandri! Check panni sari pannuvom.','Feedback sent. Thank you! We will check and fix it.'],
+  centreTitle:['பக்கத்துல e-Sevai centre கண்டுபிடிங்க','Pakkathula e-Sevai centre kandupidinga','Find a nearby e-Sevai centre'],
+  centreBody:['உங்க ஊர் / area எழுதுங்க. Google Maps-ல centre list காட்டுவோம்.','Unga oor / area type pannunga. Google Maps-la centre list kaattuvom.','Type your town / area. We will show centres on Google Maps.'],
+  centreArea:['ஊர் / area / district','Oor / area / district','Town / area / district'],
+  centreBtn:['Maps-ல பாருங்க','Maps-la paarunga','See on Maps'],
+  centreNote:['List Google Maps-ல இருந்து வரும். போறதுக்கு முன்னாடி centre திறந்திருக்கானு பாருங்க.','List Google Maps-la irundhu varum. Pogum munnaadi centre open-a nu check pannunga.','The list comes from Google Maps. Check the centre is open before you go.'],
+  centreEmpty:['ஊர் / area எழுதுங்க.','Oor / area type pannunga.','Please type your town / area.'],
+  copyLink:['Link copy பண்ணுங்க','Link copy pannunga','Copy link'],
+  linkCopied:['Link copy ஆயிடுச்சு','Link copy aayidhu','Link copied'],
+  feeMayChange:['கட்டணம் மாறலாம் — போறதுக்கு முன்னாடி official site-ல ஒரு தடவ பாருங்க.','Charge maaralam — pogum munnaadi official site-la oru time check pannunga.','Charges can change — check once on the official site before you go.'],
+  installTitle:['Phone-ல app மாதிரி வச்சுக்கோங்க','Phone-la app maadhiri vachukonga','Keep it like an app on your phone'],
+  installBody:['Install பண்ணா home screen-ல இருந்து திறக்கலாம். ஒரு தடவ பாத்த guide internet இல்லாமயும் திறக்கும்.','Install panna home screen-la irundhu open pannalam. Oru time paatha guide internet illama-yum open aagum.','Install to open from your home screen. Guides you opened once can open without internet.'],
+  installBtn:['Install பண்ணுங்க','Install pannunga','Install'],
+  installSteps:['Browser menu (⋮) → “Add to Home screen” / “Install app” தட்டுங்க.','Browser menu (⋮) → “Add to Home screen” / “Install app” tap pannunga.','Browser menu (⋮) → tap “Add to Home screen” / “Install app”.'],
+  nextStep:['அடுத்து என்ன பண்ணனும்?','Aduthu enna pannanum?','What to do next'],
+  nextOverdue:['Follow-up நாள் முடிஞ்சிடுச்சு. Receipt / reference number எடுத்துட்டு office-க்கு போங்க இல்ல call பண்ணுங்க.','Follow-up date mudinjidhu. Receipt / reference number eduthuttu office-ku ponga illa call pannunga.','Follow-up date has passed. Go to the office or call, with your receipt / reference number.'],
+  nextToday:['இன்னைக்கு follow-up நாள். Receipt எடுத்துட்டு போங்க.','Innaiku follow-up date. Receipt eduthuttu ponga.','Follow-up is today. Take your receipt and go.'],
+  nextNeedDoc:['கேட்ட ஆவணத்த எடுத்துட்டு office-க்கு போங்க. குடுத்த பிறகு இங்க status மாத்துங்க.','Ketta paper eduthuttu office-ku ponga. Kudutha apram inga status maathunga.','Take the asked document to the office. Then update the status here.'],
+  nextDone:['இது முடிஞ்சிடுச்சு. Receipt-அ பத்திரமா வச்சுக்கோங்க.','Idhu mudinjidhu. Receipt-a bathirama vachukonga.','This is done. Keep the receipt safe.'],
+  nextWaiting:['காத்திருங்க. Follow-up நாள் வந்தா receipt எடுத்துட்டு போங்க.','Wait pannunga. Follow-up date vandha receipt eduthuttu ponga.','Please wait. On the follow-up date, take your receipt and go.'],
+  officeMaps:['Office-அ Maps-ல பாருங்க','Office-a Maps-la paarunga','See office on Maps'],
+  adminFeedback:['Feedback','Feedback','Feedback'],
+  fbNew:['புதுசு','Pudhu (new)','New'],
+  fbRead:['பாத்தாச்சு','Paathachu (read)','Read'],
+  fbResolved:['சரி பண்ணியாச்சு','Sari panniyachu (resolved)','Resolved'],
+  fbEmpty:['Feedback எதுவும் இல்ல.','Feedback edhuvum illa.','No feedback.']
 };
 var STATUS = {
   applied:['விண்ணப்பிச்சாச்சு','Applied','Applied'],
@@ -412,12 +459,14 @@ function loadingState(){
   var sp=el('span','spinner'); sp.setAttribute('aria-hidden','true');
   add(p, sp, ' '+t('loading'));
   wrap.appendChild(p);
+  wrap.appendChild(el('p','wake-hint',t('wakeHint')));
   for(var i=0;i<3;i++) wrap.appendChild(el('div','skeleton'));
   return wrap;
 }
 function errorState(retryFn){
   var wrap=el('div');
-  wrap.appendChild(banner('error','alert',t('loadError')));
+  var offline = typeof navigator!=='undefined' && navigator.onLine===false;
+  wrap.appendChild(banner('error','alert',offline?t('offlineNow'):t('loadError')));
   var row=el('div','row');
   row.appendChild(btn(t('tryAgain'),'check','btn',retryFn));
   row.appendChild(linkBtn(t('goHome'),'home','btn btn-secondary','#/'));
@@ -606,7 +655,7 @@ function currentSection(){
   if(n==='home') return 'home';
   if(n==='services'||n==='service') return 'services';
   if(n==='reports'||n==='report-new') return 'reports';
-  if(n==='help') return 'help';
+  if(n==='help'||n==='privacy'||n==='terms'||n==='about'||n==='feedback') return 'help';
   if(n.indexOf('my')===0||n==='account'||n==='dashboard') return 'my';
   return '';
 }
@@ -649,6 +698,10 @@ function renderChrome(){
   flinks.appendChild(linkBtn(t('help')+' / Helplines','help','btn btn-secondary','#/help'));
   flinks.appendChild(linkBtn(t('allServices'),'list','btn btn-secondary','#/services'));
   flinks.appendChild(linkBtn(t('reports'),'chat','btn btn-secondary','#/reports'));
+  flinks.appendChild(linkBtn(t('privacyWord'),'shield','btn btn-secondary','#/privacy'));
+  flinks.appendChild(linkBtn(t('termsWord'),'doc','btn btn-secondary','#/terms'));
+  flinks.appendChild(linkBtn(t('aboutWord'),'people','btn btn-secondary','#/about'));
+  flinks.appendChild(linkBtn(t('feedbackWord'),'edit','btn btn-secondary','#/feedback'));
   finner.appendChild(flinks);
   finner.appendChild(langToggle());
   footer.appendChild(finner);
@@ -861,6 +914,218 @@ function experienceLabel(type){
   return map[type]?t(map[type]):esc(type);
 }
 
+
+/* ---------- real-world upgrade components ---------- */
+function mapsSearchUrl(queryText){
+  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(queryText);
+}
+function centreFinderCard(idPrefix, presetArea){
+  var card=el('section','centre-card no-print');
+  var h=el('h2'); add(h, icon('pin'), el('span',null,' '+t('centreTitle')));
+  card.appendChild(h);
+  card.appendChild(el('p',null,t('centreBody')));
+  var form=el('form','search-box'); form.noValidate=true;
+  var input=textInput('search',presetArea||'');
+  input.placeholder=t('centreArea');
+  input.autocomplete='address-level2';
+  var field=fieldWrap(idPrefix+'-area',t('centreArea'),input);
+  field.style.flex='1 1 220px';
+  var submit=btn(t('centreBtn'),'pin','btn'); submit.type='submit';
+  add(form, field, submit);
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var area=input.value.trim();
+    if(!area){
+      showFormErrors(form,[{id:idPrefix+'-area',message:t('centreEmpty')}]);
+      input.focus();
+      return;
+    }
+    showFormErrors(form,[]);
+    window.open(mapsSearchUrl('e-Sevai CSC centre '+area+' Tamil Nadu'),'_blank','noopener');
+  });
+  card.appendChild(form);
+  card.appendChild(el('p','muted',t('centreNote')));
+  return card;
+}
+function trustStrip(){
+  var strip=el('div','trust-strip');
+  strip.setAttribute('aria-label',t('disclaimerShort'));
+  [['shield','trustNoGov'],['money','trustNoPay'],['alert','trustNoSecret'],['check','trustGuest']].forEach(function(pair){
+    var chip=el('span','trust-chip');
+    add(chip, icon(pair[0],true), el('span',null,t(pair[1])));
+    strip.appendChild(chip);
+  });
+  return strip;
+}
+var deferredInstallPrompt=null;
+function installCard(){
+  var card=el('section','card no-print');
+  var h=el('h2'); add(h, icon('download'), el('span',null,' '+t('installTitle')));
+  card.appendChild(h);
+  card.appendChild(el('p',null,t('installBody')));
+  if(deferredInstallPrompt){
+    card.appendChild(btn(t('installBtn'),'download','btn',function(){
+      var promptEvent=deferredInstallPrompt;
+      deferredInstallPrompt=null;
+      promptEvent.prompt();
+      if(promptEvent.userChoice) promptEvent.userChoice.then(function(){ renderRoute(); });
+    }));
+  }else{
+    card.appendChild(el('p','muted',t('installSteps')));
+  }
+  return card;
+}
+function copyTextWithFallback(text, doneMessage){
+  function done(){ toast(doneMessage||t('copied')); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ toast(t('copyFailed')); });
+  }else{
+    var area=el('textarea','input'); area.value=text; area.readOnly=true;
+    area.setAttribute('aria-label',t('copyText'));
+    document.getElementById('main').appendChild(area);
+    area.focus(); area.select();
+    toast(t('copyFailed'));
+  }
+}
+
+/* ---------- trust pages: privacy / terms / about ---------- */
+var LEGAL = {
+  privacy:{title:'privacyWord',sections:[
+    [['என்ன சேமிக்கிறோம்?','Enna save pandrom?','What we store'],
+     ['Login இல்லாம guide பாக்கலாம். Account உருவாக்கினா பேர், email, மொழி, நீங்க சேமிக்கிற checklist, tracker, report, feedback சேமிக்கும். Password அப்படியே சேமிக்க மாட்டோம் — பாதுகாப்பான hash மட்டும்.',
+      'Login illama guide paakalam. Account create panna peru, email, mozhi, neenga save pandra checklist, tracker, report, feedback save aagum. Password appadiye save panna maattom — safe hash mattum.',
+      'You can browse guides without logging in. If you create an account we store your name, email, language, and the checklists, trackers, reports and feedback you save. Passwords are never stored as typed — only a secure hash.']],
+    [['என்ன கேக்கவே மாட்டோம்','Enna ketkave maattom','What we never ask'],
+     ['Aadhaar, PAN, OTP, bank, card — இங்க கேக்க மாட்டோம், விண்ணப்பம் அனுப்ப மாட்டோம், பணம் வாங்க மாட்டோம். Report/feedback-ல தப்பா எழுதின phone/email/Aadhaar மாதிரி number-அ சேமிக்கிறதுக்கு முன்னாடி நீக்கிடுவோம்.',
+      'Aadhaar, PAN, OTP, bank, card — inga ketka maattom, application anuppa maattom, panam vaanga maattom. Report/feedback-la thappa type panna phone/email/Aadhaar maadhiri number-a save pandradhukku munnaadi remove panniduvom.',
+      'We never ask for Aadhaar, PAN, OTP, bank or card details, never submit applications, and never take payment. Phone/email/Aadhaar-like numbers typed into a report or feedback are removed before storage.']],
+    [['உங்க data, உங்க கைல','Unga data, unga kaila','Your data, your control'],
+     ['Account page-ல உங்க data-வ download பண்ணலாம், account-அ delete பண்ணலாம். Delete பண்ணா checklist/tracker போயிடும்; publish ஆன report பேர் இல்லாம இருக்கும்; feedback பேர்/email இல்லாம இருக்கும். Login cookie மட்டும் use பண்றோம் — ads/tracking விக்க மாட்டோம்.',
+      'Account page-la unga data-va download pannalam, account-a delete pannalam. Delete panna checklist/tracker poyidum; publish aana report peru illama irukkum; feedback peru/email illama irukkum. Login cookie mattum use pandrom — ads/tracking vikka maattom.',
+      'From the Account page you can download your data and delete your account. Deleting removes checklists/trackers; published reports stay without your name; feedback stays without name/email. We use only a login cookie — no ads, no selling tracking data.']],
+    [['Phone-ல சேமிக்கிறது','Phone-la save aaguradhu','Saved on your phone'],
+     ['மொழி, tick பண்ண papers, பாத்த guide — உங்க phone-லயே இருக்கும், internet இல்லாம guide திறக்க. Account data phone-ல cache பண்ண மாட்டோம்.',
+      'Mozhi, tick panna papers, paatha guide — unga phone-laye irukkum, internet illama guide open aaga. Account data phone-la cache panna maattom.',
+      'Language, ticked papers and guides you opened stay on your phone so guides open offline. Account data is never cached on the phone.']]
+  ]},
+  terms:{title:'termsWord',sections:[
+    [['இது அரசு வலைதளம் இல்ல','Idhu government website illa','This is not a government website'],
+     ['SevaiReady by CodeQor ஒரு உதவி guide மட்டும். விண்ணப்பிக்க official government site இல்ல e-Sevai centre-க்கு தான் போகணும். இங்க பணம் கட்ட முடியாது.',
+      'SevaiReady by CodeQor oru udhavi guide mattum. Apply panna official government site illa e-Sevai centre-ku dhaan poganum. Inga panam katta mudiyadhu.',
+      'SevaiReady by CodeQor is only a help guide. To apply, go to the official government site or an e-Sevai centre. You cannot pay here.']],
+    [['கட்டணம் மாறலாம்','Charge maaralam','Charges can change'],
+     ['ஒவ்வொரு கட்டணத்துக்கும் source link-உம் சரிபார்த்த நாளும் காட்டுவோம். ஆனா கட்டணம்/ஆவணம் மாறலாம் — போறதுக்கு முன்னாடி official site-ல ஒரு தடவ பாருங்க, ரசீது கண்டிப்பா வாங்குங்க. தப்பு தெரிஞ்சா feedback-ல சொல்லுங்க, சரி பண்ணுவோம்.',
+      'Ovvoru charge-kum source link-um checked date-um kaattuvom. Aana charge/paper maaralam — pogum munnaadi official site-la oru time paarunga, receipt kandippa vaangunga. Thappu therinja feedback-la sollunga, sari pannuvom.',
+      'Every charge shows its source link and checked date. But charges/documents can change — check once on the official site before you go, and always take a receipt. If you spot a mistake, tell us via feedback and we will fix it.']],
+    [['மக்கள் அனுபவம்','Makkal experience','Community reports'],
+     ['Report எல்லாம் மக்கள் சொன்னது, சரிபார்க்கப்படாதது. Publish பண்றதுக்கு முன்னாடி check பண்ணுவோம், ஆனா அது ஒரு centre பத்தின ஆதாரம் இல்ல.',
+      'Report ellam makkal sonnadhu, check pannadhadhu. Publish pandradhukku munnaadi check pannuvom, aana adhu oru centre pathina proof illa.',
+      'Reports are what people told us, unverified. We check before publishing, but a report is not proof about any centre.']],
+    [['Centre list','Centre list','Centre list'],
+     ['பக்கத்துல centre தேடுறது Google Maps search-க்கு கூட்டிட்டு போகும். List எங்களோடது இல்ல; போறதுக்கு முன்னாடி centre திறந்திருக்கானு பாருங்க.',
+      'Pakkathula centre theduradhu Google Maps search-ku koottittu pogum. List engalodadhu illa; pogum munnaadi centre open-a nu paarunga.',
+      'Finding a nearby centre takes you to a Google Maps search. The list is not ours; check the centre is open before you go.']]
+  ]},
+  about:{title:'aboutWord',sections:[
+    [['SevaiReady என்ன?','SevaiReady enna?','What is SevaiReady?'],
+     ['Centre-க்கு போய் ஆவணம் இல்லாம திரும்ப வர்றது, கட்டணம் தெரியாம கூடுதல் பணம் குடுக்குறது — இத தடுக்க தான் SevaiReady. Papers checklist, official charge source-ஓட, steps, follow-up tracker — தமிழ், Tanglish, English-ல.',
+      'Centre-ku poi paper illama thirumba varradhu, charge theriyama extra panam kudukuradhu — idha thadukka dhaan SevaiReady. Papers checklist, official charge source-oda, steps, follow-up tracker — Tamil, Tanglish, English-la.',
+      'SevaiReady exists to stop return trips for a missing paper and extra money paid without knowing the official charge. Document checklists, official charge with source, steps and a follow-up tracker — in Tamil, Tanglish and English.']],
+    [['யார் உருவாக்கினது?','Yaaru create pannadhu?','Who made it?'],
+     ['CodeQor — Sreejith-ஓட brand. கருத்து/திருத்தம் இருந்தா feedback form-ல அனுப்புங்க; அதான் எங்கள தொடர்பு கொள்ள வழி.',
+      'CodeQor — Sreejith-oda brand. Feedback/correction irundha feedback form-la anuppunga; adhaan engala contact panna vazhi.',
+      'CodeQor — Sreejith\u2019s brand. For feedback or corrections, use the feedback form; that is how to reach us.']]
+  ]}
+};
+function legalText(triple){ return triple[langIdx()]||triple[1]||triple[2]||''; }
+function screenLegal(main, key){
+  main.appendChild(backLink('#/'));
+  var wrap=el('div','reading legal');
+  var page=LEGAL[key];
+  wrap.appendChild(el('h1',null,t(page.title)));
+  wrap.appendChild(trustStrip());
+  page.sections.forEach(function(section){
+    wrap.appendChild(el('h2',null,legalText(section[0])));
+    wrap.appendChild(el('p',null,legalText(section[1])));
+  });
+  wrap.appendChild(disclaimerCard());
+  var row=el('div','row no-print');
+  row.appendChild(linkBtn(t('feedbackWord'),'edit','btn','#/feedback'));
+  row.appendChild(linkBtn(t('allServices'),'list','btn btn-secondary','#/services'));
+  wrap.appendChild(row);
+  main.appendChild(wrap);
+}
+function screenFeedback(main, query){
+  main.appendChild(backLink('#/'));
+  var wrap=el('div','reading');
+  wrap.appendChild(el('h1',null,t('feedbackTitle')));
+  wrap.appendChild(el('p','lead',t('feedbackIntro')));
+  wrap.appendChild(secretWarningBanner());
+  var form=el('form','card'); form.noValidate=true;
+  form.appendChild(loadingState());
+  wrap.appendChild(form);
+  main.appendChild(wrap);
+  return loadServices().catch(function(){ return []; }).then(function(services){
+    form.textContent='';
+    var kindField=el('fieldset','field');
+    kindField.appendChild(el('legend',null,t('feedbackKind')));
+    var presetKind=['correction','app_problem','report_problem','other'].indexOf(query.kind)>=0?query.kind:'correction';
+    [['correction','kindCorrection'],['app_problem','kindApp'],['report_problem','kindReport'],['other','kindOther']].forEach(function(pair){
+      var label=el('label','radio-card');
+      var radio=el('input'); radio.type='radio'; radio.name='feedback-kind'; radio.value=pair[0];
+      radio.checked=presetKind===pair[0];
+      add(label,radio,el('span',null,t(pair[1])));
+      kindField.appendChild(label);
+    });
+    form.appendChild(kindField);
+    var serviceSel=el('select','input');
+    var emptyOpt=el('option',null,t('noService')); emptyOpt.value=''; serviceSel.appendChild(emptyOpt);
+    services.forEach(function(svc){
+      var o=el('option',null,pick(svc,'title')); o.value=svc.slug;
+      if(svc.slug===query.service) o.selected=true;
+      serviceSel.appendChild(o);
+    });
+    form.appendChild(fieldWrap('feedback-service',t('serviceWord'),serviceSel));
+    var messageInput=el('textarea','input'); messageInput.rows=5; messageInput.maxLength=1000;
+    form.appendChild(fieldWrap('feedback-message',t('feedbackMessage'),messageInput,t('secretWarning')));
+    var emailInput=textInput('email','','email');
+    form.appendChild(fieldWrap('feedback-email',t('feedbackEmail'),emailInput));
+    var submit=btn(t('feedbackSend'),'check','btn btn-block'); submit.type='submit';
+    form.appendChild(submit);
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var errors=[];
+      if(messageInput.value.trim().length<3) errors.push({id:'feedback-message',message:t('required')});
+      if(emailInput.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailInput.value.trim())){
+        errors.push({id:'feedback-email',message:t('emailInvalid')});
+      }
+      showFormErrors(form,errors);
+      if(errors.length) return;
+      var chosen=form.querySelector('input[name="feedback-kind"]:checked');
+      setBusy(submit,true);
+      api('/api/feedback',{method:'POST',body:{
+        kind:chosen?chosen.value:'other',
+        service_slug:serviceSel.value||null,
+        report_id:query.report||null,
+        message:messageInput.value.trim(),
+        contact_email:emailInput.value.trim()||null
+      }}).then(function(){
+        setBusy(submit,false);
+        form.textContent='';
+        form.appendChild(banner('success','check',t('feedbackSent')));
+        var row=el('div','row');
+        row.appendChild(linkBtn(t('goHome'),'home','btn','#/'));
+        row.appendChild(linkBtn(t('allServices'),'list','btn btn-secondary','#/services'));
+        form.appendChild(row);
+        announce(t('feedbackSent'));
+      }).catch(function(err){
+        setBusy(submit,false);
+        showFormErrors(form,[{id:'feedback-message',message:err.message||t('loadError')}]);
+      });
+    });
+  });
+}
+
 /* ---------- screens: home / services ---------- */
 function searchForm(initialQ, onSubmit){
   var form=el('form','search-box');
@@ -887,6 +1152,7 @@ function screenHome(main){
   hero.appendChild(searchForm('',function(q){
     location.hash='#/services'+(q?'?q='+encodeURIComponent(q):'');
   }));
+  hero.appendChild(trustStrip());
   main.appendChild(hero);
   var dynamic=el('div');
   dynamic.appendChild(loadingState());
@@ -936,6 +1202,8 @@ function screenHome(main){
     red.appendChild(el('p',null,t('extraMoneyBody')));
     red.appendChild(linkBtn(t('whatToDo'),'help','btn btn-secondary','#/help'));
     dynamic.appendChild(red);
+    dynamic.appendChild(centreFinderCard('home-centre',''));
+    dynamic.appendChild(installCard());
     dynamic.appendChild(disclaimerCard());
   }).catch(function(){
     dynamic.textContent='';
@@ -1172,6 +1440,9 @@ function renderServiceDetail(wrap, service){
   }
   if(service.last_verified_at) charge.appendChild(el('p','muted',t('checkedOn')+': '+fmtDate(service.last_verified_at)));
   else charge.appendChild(el('p','muted',t('chargeNotVerified')));
+  if(!service.last_verified_at || isStale(service.last_verified_at)){
+    charge.appendChild(banner('warning','alert',t('feeMayChange')));
+  }
   charge.appendChild(el('p',null,t('receiptLine')));
   chargeRed.appendChild(charge);
 
@@ -1275,8 +1546,17 @@ function renderServiceDetail(wrap, service){
   var copyBtn=btn(t('copyText'),'copy','btn btn-secondary',function(){
     copyShareText(shareTextFor(service,documents,ticks));
   });
+  var copyLinkBtn=btn(t('copyLink'),'copy','btn btn-secondary',function(){
+    copyTextWithFallback(location.href,t('linkCopied'));
+  });
   var readBtn=btn(t('readAloud'),'volume','btn btn-secondary',function(){ speakService(); });
-  add(actions, saveBtn, printBtn, shareBtn, waBtn, copyBtn, readBtn);
+  add(actions, saveBtn, printBtn, shareBtn, waBtn, copyBtn, copyLinkBtn, readBtn);
+  // WhatsApp text must reflect the ticks as they are NOW, not at page load.
+  function refreshShareLinks(){
+    waBtn.href='https://wa.me/?text='+encodeURIComponent(shareTextFor(service,documents,ticks));
+  }
+  refreshShareLinks();
+  docList.addEventListener('change',refreshShareLinks);
   wrap.appendChild(actions);
   var copyFallback=el('div','field no-print');
   copyFallback.hidden=true;
@@ -1346,6 +1626,11 @@ function renderServiceDetail(wrap, service){
   });
   whereCard.appendChild(trackBtn);
   wrap.appendChild(whereCard);
+  wrap.appendChild(centreFinderCard('service-centre',''));
+  var correctionRow=el('div','row no-print');
+  correctionRow.appendChild(linkBtn(t('correctionBtn'),'flag','btn btn-secondary',
+    '#/feedback?kind=correction&service='+encodeURIComponent(service.slug)));
+  wrap.appendChild(correctionRow);
 
   var reportsSection=el('section','no-print');
   reportsSection.appendChild(el('h2',null,t('communityReports')));
@@ -1368,9 +1653,8 @@ function renderServiceDetail(wrap, service){
     if(!reports.length){ reportsWrap.appendChild(emptyState(t('noReportsYet'),null,null)); return; }
     reports.forEach(function(report){
       var card=reportCard(report,false);
-      card.appendChild(btn(t('reportThis'),'flag','link-btn',function(){
-        toast(t('reportThisDone'));
-      }));
+      card.appendChild(linkBtn(t('reportThis'),'flag','link-btn',
+        '#/feedback?kind=report_problem&report='+encodeURIComponent(report.id)+(report.service_slug?'&service='+encodeURIComponent(report.service_slug):'')));
       reportsWrap.appendChild(card);
     });
   }).catch(function(){
@@ -1694,6 +1978,16 @@ function screenChecklistDetail(main, id){
         lines.push(location.href);
         window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
       }));
+      actions.appendChild(btn(t('copyText'),'copy','btn btn-secondary',function(){
+        var lines=['SevaiReady: '+(checklist.title_snapshot||''),t('papersChecklist')+':'];
+        items.forEach(function(item){ lines.push((item.done?'✓ ':'▢ ')+item.label); });
+        lines.push(location.href);
+        lines.push(t('disclaimerShort')+' — SevaiReady by CodeQor');
+        copyTextWithFallback(lines.join('\n'),t('copied'));
+      }));
+      actions.appendChild(btn(t('copyLink'),'copy','btn btn-secondary',function(){
+        copyTextWithFallback(location.href,t('linkCopied'));
+      }));
       if(checklist.service_slug) actions.appendChild(linkBtn(t('serviceWord'),'doc','btn btn-secondary','#/service/'+encodeURIComponent(checklist.service_slug)));
       wrap.appendChild(actions);
       var editForm=el('form','card no-print'); editForm.noValidate=true;
@@ -1926,7 +2220,31 @@ function screenTrackerDetail(main, id){
         card.appendChild(p);
       }
       if(tracker.notes) card.appendChild(el('p',null,tracker.notes));
-      if(tracker.service_slug) card.appendChild(linkBtn(t('serviceWord'),'doc','btn btn-secondary','#/service/'+encodeURIComponent(tracker.service_slug)));
+      var nextCard=el('section','banner banner-info');
+      nextCard.appendChild(icon('check'));
+      var nextBody=el('div');
+      nextBody.appendChild(el('strong',null,t('nextStep')));
+      var today2=todayStr();
+      var nextText=t('nextWaiting');
+      if(tracker.status==='completed'||tracker.status==='approved') nextText=t('nextDone');
+      else if(tracker.status==='need_document') nextText=t('nextNeedDoc');
+      else if(tracker.followup_on&&tracker.followup_on<today2) nextText=t('nextOverdue');
+      else if(tracker.followup_on===today2) nextText=t('nextToday');
+      nextBody.appendChild(el('p',null,nextText));
+      nextCard.appendChild(nextBody);
+      card.appendChild(nextCard);
+      var trackerActions=el('div','row no-print');
+      if(tracker.service_slug) trackerActions.appendChild(linkBtn(t('serviceWord'),'doc','btn btn-secondary','#/service/'+encodeURIComponent(tracker.service_slug)));
+      var officeQuery=[tracker.office_name,tracker.district].filter(Boolean).join(' ');
+      if(officeQuery){
+        var mapsBtn=el('a','btn btn-secondary');
+        mapsBtn.href=mapsSearchUrl(officeQuery+' Tamil Nadu');
+        mapsBtn.target='_blank'; mapsBtn.rel='noopener';
+        add(mapsBtn, icon('pin'), el('span',null,t('officeMaps')),
+          el('span','visually-hidden',' ('+t('newTab')+')'));
+        trackerActions.appendChild(mapsBtn);
+      }
+      if(trackerActions.children.length) card.appendChild(trackerActions);
       wrap.appendChild(card);
 
       var statusPanel=el('section','card');
@@ -2060,7 +2378,8 @@ function screenReports(main, query){
         }
         reports.forEach(function(report){
           var card=reportCard(report,true);
-          card.appendChild(btn(t('reportThis'),'flag','link-btn',function(){ toast(t('reportThisDone')); }));
+          card.appendChild(linkBtn(t('reportThis'),'flag','link-btn',
+            '#/feedback?kind=report_problem&report='+encodeURIComponent(report.id)+(report.service_slug?'&service='+encodeURIComponent(report.service_slug):'')));
           wrap.appendChild(card);
         });
         var totalPages=Math.max(1,Math.ceil(total/limit));
@@ -2379,10 +2698,17 @@ function screenHelp(main){
   helplines.appendChild(el('h2',null,t('helplinesTitle')));
   helplines.appendChild(banner('info','phone',t('helplinesEmpty')));
   wrap.appendChild(helplines);
+  wrap.appendChild(centreFinderCard('help-centre',''));
   wrap.appendChild(disclaimerCard());
   var about=el('section','card');
   about.appendChild(el('h2',null,t('aboutTitle')));
   about.appendChild(el('p',null,t('aboutBody')));
+  var helpLinks=el('div','row');
+  helpLinks.appendChild(linkBtn(t('privacyWord'),'shield','btn btn-secondary','#/privacy'));
+  helpLinks.appendChild(linkBtn(t('termsWord'),'doc','btn btn-secondary','#/terms'));
+  helpLinks.appendChild(linkBtn(t('aboutWord'),'people','btn btn-secondary','#/about'));
+  helpLinks.appendChild(linkBtn(t('feedbackWord'),'edit','btn','#/feedback'));
+  about.appendChild(helpLinks);
   wrap.appendChild(about);
   main.appendChild(wrap);
 }
@@ -2398,7 +2724,7 @@ function guardAdmin(main){
 }
 function adminNav(active){
   var chips=el('div','chips');
-  [['stats','#/admin',t('adminStats'),'list'],['queue','#/admin/reports',t('adminQueue'),'chat'],['services','#/admin/services',t('adminServices'),'doc'],['users','#/admin/users',t('adminUsers'),'people']].forEach(function(item){
+  [['stats','#/admin',t('adminStats'),'list'],['queue','#/admin/reports',t('adminQueue'),'chat'],['feedback','#/admin/feedback',t('adminFeedback'),'edit'],['services','#/admin/services',t('adminServices'),'doc'],['users','#/admin/users',t('adminUsers'),'people']].forEach(function(item){
     var chip=linkBtn(item[2],item[3],'chip',item[1]);
     if(active===item[0]){ chip.classList.add('selected'); chip.setAttribute('aria-current','page'); }
     chips.appendChild(chip);
@@ -2417,7 +2743,7 @@ function screenAdmin(main){
       wrap.textContent='';
       var stats=d.stats||d;
       var grid=el('div','stat-grid');
-      var links={pending_reports:'#/admin/reports',reports_pending:'#/admin/reports',services:'#/admin/services',users:'#/admin/users',reports:'#/admin/reports',approved_reports:'#/admin/reports'};
+      var links={pending_reports:'#/admin/reports',reports_pending:'#/admin/reports',services:'#/admin/services',users:'#/admin/users',reports:'#/admin/reports',approved_reports:'#/admin/reports',feedback:'#/admin/feedback',feedback_new:'#/admin/feedback?status=new'};
       Object.keys(stats).forEach(function(key){
         if(typeof stats[key]!=='number'&&typeof stats[key]!=='string') return;
         var card=el('a','card stat-card'); card.href=links[key]||'#/admin';
@@ -2617,6 +2943,86 @@ function screenAdminServiceEdit(main, slug){
   }
   return load();
 }
+
+function screenAdminFeedback(main, query){
+  if(!guardAdmin(main)) return;
+  main.appendChild(backLink('#/admin'));
+  main.appendChild(el('h1',null,t('adminFeedback')));
+  main.appendChild(adminNav('feedback'));
+  var status=query.status||'';
+  var chips=el('div','chips');
+  [['new',t('fbNew')],['read',t('fbRead')],['resolved',t('fbResolved')],['',t('all')]].forEach(function(pair){
+    var chip=btn(pair[1],'list','chip',function(){
+      location.hash='#/admin/feedback'+(pair[0]?'?status='+pair[0]:'');
+    });
+    chip.setAttribute('aria-pressed',status===pair[0]?'true':'false');
+    chips.appendChild(chip);
+  });
+  main.appendChild(chips);
+  var wrap=el('div'); wrap.appendChild(loadingState()); main.appendChild(wrap);
+  function kindLabel(kind){
+    var map={correction:'kindCorrection',app_problem:'kindApp',report_problem:'kindReport',other:'kindOther'};
+    return map[kind]?t(map[kind]):esc(kind);
+  }
+  function load(){
+    wrap.textContent=''; wrap.appendChild(loadingState());
+    var path='/api/admin/feedback'+(status?'?status='+encodeURIComponent(status):'');
+    return loadServices().catch(function(){return [];}).then(function(){
+      return api(path);
+    }).then(function(d){
+      wrap.textContent='';
+      var items=d.feedback||[];
+      if(!items.length){ wrap.appendChild(emptyState(t('fbEmpty'),t('adminTitle'),'#/admin')); return; }
+      items.forEach(function(item){
+        var card=el('article','card');
+        var top=el('div','row');
+        top.appendChild(badge(kindLabel(item.kind),'flag','badge-info'));
+        top.appendChild(badge(item.status==='new'?t('fbNew'):(item.status==='read'?t('fbRead'):t('fbResolved')),
+          item.status==='resolved'?'check':'clock',
+          item.status==='new'?'badge-warning':(item.status==='resolved'?'badge-success':'badge-info')));
+        card.appendChild(top);
+        card.appendChild(el('p',null,item.message||''));
+        var meta=[];
+        if(item.service_slug){
+          var svc=null;
+          (state.servicesCache||[]).forEach(function(x){ if(x.slug===item.service_slug) svc=x; });
+          meta.push(svc?pick(svc,'title'):item.service_slug);
+        }
+        if(item.report_id) meta.push('report: '+item.report_id);
+        if(item.reporter_name) meta.push(item.reporter_name);
+        if(item.reporter_email) meta.push(item.reporter_email);
+        if(item.contact_email) meta.push(item.contact_email);
+        if(item.created_at) meta.push(fmtDate(item.created_at));
+        if(meta.length) card.appendChild(el('p','muted',meta.join(' · ')));
+        var actions=el('div','row');
+        if(item.service_slug){
+          actions.appendChild(linkBtn(t('serviceWord'),'doc','btn btn-secondary','#/admin/services/'+encodeURIComponent(item.service_slug)+'/edit'));
+        }
+        [['read',t('fbRead')],['resolved',t('fbResolved')]].forEach(function(pair){
+          if(item.status===pair[0]) return;
+          var b=btn(pair[1],'check','btn btn-secondary',function(){
+            setBusy(b,true);
+            api('/api/admin/feedback/'+encodeURIComponent(item.id),{method:'PATCH',body:{status:pair[0]}}).then(function(){
+              toast(t('updated')); load();
+            }).catch(function(err){ setBusy(b,false); toast(err.message||t('loadError')); });
+          });
+          actions.appendChild(b);
+        });
+        var deleteBtn=btn(t('deleteWord'),'trash','btn btn-danger-outline',function(){
+          confirmDialog(t('confirmDeleteReport'),item.message||'',t('yesRemove'),function(){
+            api('/api/admin/feedback/'+encodeURIComponent(item.id),{method:'DELETE'}).then(function(){
+              toast(t('deleted')); load();
+            }).catch(function(err){ toast(err.message||t('loadError')); });
+          });
+        });
+        actions.appendChild(deleteBtn);
+        card.appendChild(actions);
+        wrap.appendChild(card);
+      });
+    }).catch(function(){ wrap.textContent=''; wrap.appendChild(errorState(load)); });
+  }
+  return load();
+}
 function screenAdminUsers(main){
   if(!guardAdmin(main)) return;
   main.appendChild(backLink('#/admin'));
@@ -2692,6 +3098,10 @@ function parseRoute(){
   if(seg[0]==='login') return {name:'login',params:{},query:query};
   if(seg[0]==='register') return {name:'register',params:{},query:query};
   if(seg[0]==='help') return {name:'help',params:{},query:query};
+  if(seg[0]==='privacy') return {name:'privacy',params:{},query:query};
+  if(seg[0]==='terms') return {name:'terms',params:{},query:query};
+  if(seg[0]==='about') return {name:'about',params:{},query:query};
+  if(seg[0]==='feedback') return {name:'feedback',params:{},query:query};
   if(seg[0]==='reports'&&seg.length===1) return {name:'reports',params:{},query:query};
   if(seg[0]==='reports'&&seg[1]==='new') return {name:'report-new',params:{},query:query};
   if(seg[0]==='account') return {name:'account',params:{},query:query};
@@ -2709,6 +3119,7 @@ function parseRoute(){
   if(seg[0]==='my'&&seg[1]==='account') return {name:'account',params:{},query:query};
   if(seg[0]==='admin'&&seg.length===1) return {name:'admin',params:{},query:query};
   if(seg[0]==='admin'&&(seg[1]==='reports'||seg[1]==='queue')) return {name:'admin-reports',params:{},query:query};
+  if(seg[0]==='admin'&&seg[1]==='feedback') return {name:'admin-feedback',params:{},query:query};
   if(seg[0]==='admin'&&seg[1]==='services'&&seg.length===2) return {name:'admin-services',params:{},query:query};
   if(seg[0]==='admin'&&seg[1]==='services'&&seg[2]) return {name:'admin-service-edit',params:{slug:seg[2]},query:query};
   if(seg[0]==='admin'&&seg[1]==='users') return {name:'admin-users',params:{},query:query};
@@ -2718,6 +3129,10 @@ function renderRoute(){
   stopSpeech();
   hideToast();
   state.route=parseRoute();
+  var titleKeys={home:'tagline',services:'allServices',reports:'reports',help:'help',
+    privacy:'privacyWord',terms:'termsWord',about:'aboutWord',feedback:'feedbackWord',
+    login:'login',register:'register',dashboard:'myPage',account:'accountTitle'};
+  document.title=(titleKeys[state.route.name]?t(titleKeys[state.route.name])+' — ':'')+'SevaiReady by CodeQor';
   renderChrome();
   var main=document.getElementById('main');
   main.textContent='';
@@ -2732,6 +3147,10 @@ function renderRoute(){
       case 'login': result=screenLogin(main); break;
       case 'register': result=screenRegister(main); break;
       case 'help': result=screenHelp(main); break;
+      case 'privacy': result=screenLegal(main,'privacy'); break;
+      case 'terms': result=screenLegal(main,'terms'); break;
+      case 'about': result=screenLegal(main,'about'); break;
+      case 'feedback': result=screenFeedback(main,r.query); break;
       case 'reports': result=screenReports(main,r.query); break;
       case 'report-new': result=screenReportNew(main,r.query); break;
       case 'dashboard': result=screenDashboard(main); break;
@@ -2746,6 +3165,7 @@ function renderRoute(){
       case 'account': result=screenAccount(main); break;
       case 'admin': result=screenAdmin(main); break;
       case 'admin-reports': result=screenAdminReports(main,r.query); break;
+      case 'admin-feedback': result=screenAdminFeedback(main,r.query); break;
       case 'admin-services': result=screenAdminServices(main); break;
       case 'admin-service-edit': result=screenAdminServiceEdit(main,r.params.slug); break;
       case 'admin-users': result=screenAdminUsers(main); break;
@@ -2761,6 +3181,31 @@ function renderRoute(){
 function init(){
   initLang();
   renderChrome();
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('/sw.js').catch(function(){ /* offline shell optional */ });
+  }
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    deferredInstallPrompt=e;
+    if(state.route.name==='home') renderRoute();
+  });
+  function updateOfflineBar(){
+    var bar=document.getElementById('offline-bar');
+    if(navigator.onLine===false){
+      if(!bar){
+        bar=el('div','offline-bar',t('offlineNow'));
+        bar.id='offline-bar';
+        bar.setAttribute('role','status');
+        document.body.insertBefore(bar,document.getElementById('app-header'));
+      }
+      bar.hidden=false;
+    }else if(bar){
+      bar.hidden=true;
+    }
+  }
+  window.addEventListener('offline',updateOfflineBar);
+  window.addEventListener('online',function(){ updateOfflineBar(); toast(t('ready')); });
+  updateOfflineBar();
   api('/api/auth/me').then(function(d){
     state.user=d.user||null;
     if(state.user&&LANGS.indexOf(state.user.lang_pref)>=0&&state.user.lang_pref!==state.lang){

@@ -1,11 +1,13 @@
 # SevaiReady — Cloud Database Free Route Deploy Guide
 
-Status: **deploy package ready. Innum public deploy pannala.**
-OfferCheck inniki (23 Dec 2026) indha same route-la live aachu —
-**Render free app + Neon free Postgres**. SevaiReady-kum adhe route.
-Owner Sreejith approval apram dhaan deploy; deploy avar **own
-system/browser**-la dhaan pannanum (OfferCheck time-la cloud-browser-la
-paste work aagala, avar own system-la dhaan work aachu).
+Status: **LIVE** — https://sevaiready-codeqor.onrender.com
+(23 Dec 2026, Sreejith neeye deploy pannina, **Render free app +
+Neon free Postgres**). **v1.1.0 real-world upgrade** (buttons normal
+size, Privacy/Terms/About, feedback/correction, centre finder, PWA
+install + offline guide, share/copy-link) local-la ready — redeploy
+panna un approval venum, push + Render deploy un **own system**-la
+dhaan. Pudhu paid service edhuvum illa; database-la pudhu `feedback`
+table mattum add aagum (additive), pazhaya data + 18 services safe.
 
 ## Eppadi work aagum
 
@@ -127,3 +129,22 @@ paste work aagala, avar own system-la dhaan work aachu).
   Render-la update pannu.
 - Card details ketta, illa free plan illa-nu sonna, stop panni
   Muse kitta sollu — pay pannaadha.
+
+
+## v1.1.0 redeploy check (approval apram)
+
+1. Push panna apram Render auto-deploy aagum (illa Manual Deploy).
+2. `/api/health` — `version: "1.1.0"`, `schemaVersion: 2`,
+   `dbMode: "postgres"` varanum.
+3. Phone-la: buttons normal size-a theriyudha, search `varumaanam`,
+   service open panni WhatsApp share + Copy link, centre finder-la
+   unga oor type panni Maps open aagudha, feedback oru test anuppi
+   admin `#/admin/feedback`-la theriyudha nu paaru.
+4. Install: browser menu → Add to Home screen. Oru guide open
+   pannittu, flight mode-la thirumba open aagudha nu paaru
+   (account/save-ku internet venum — adhu honest limit).
+5. Problem vandha pazhaya version-ku rollback pannalam — pudhu
+   feedback table pazhaya code-a affect pannaadhu.
+6. Fees maaralam: charge card-la source + checked date irukku;
+   90 naal-ku mela pazhasu-na warning varum. Admin service editor-la
+   check panni date update pannu.

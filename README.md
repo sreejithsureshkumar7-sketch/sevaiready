@@ -3,8 +3,10 @@
 **"Sevai centre ku poradhukku munnaadi, ready-a po."**
 (Before you go to the sevai centre, go ready.)
 
-**Complete project, deploy-ready. Not published/deployed yet — Sreejith
-(Owner) approval is required before anything goes public.**
+**Complete project. Live at https://sevaiready-codeqor.onrender.com
+(deployed by Sreejith himself, 23 Dec 2026, Render free + Neon free
+Postgres). v1.1.0 real-world upgrade below is local only — redeploy
+needs Sreejith's approval; nothing here pushes/deploys by itself.**
 
 Built 23 December 2026 by Sreejith's Full Stack Developer Company Team
 (Manager: Muse; Project Manager, UI/UX Designer, Frontend, Backend,
@@ -196,6 +198,58 @@ amount is asked because they do not know the official rate.**
 - 28 automated tests, all passing (details below), plus a manual
   smoke run of the real server.
 
+## v1.1.0 real-world upgrade (23 Dec 2026 evening)
+
+Owner: "Ippa ready panna rendu application vanthu real world use
+pannura maari maathu" + "SevaiReady mattum buttons ellam perusa iruku".
+UI/UX Designer first (DESIGN.md §14), then Frontend/Backend/Database,
+then Testing. No new paid/API-key service; DB change is one additive
+table (schema v2), existing Neon data + 18-service catalogue untouched.
+
+- **Buttons normal size (owner fix):** primary buttons 56px → **46px**
+  (17px text, 10px/18px padding), chips/language/back/nav 52px →
+  **44px**, inputs 56px → **48px**, bottom nav 68px → **60px**, body
+  text 20px → **18px** (still readable), action grids 2-column on
+  mobile. Six service actions now take ~154px height on a 390px phone
+  instead of ~380px stacked. Accessibility kept: ≥44px targets,
+  worded labels, focus ring, contrast unchanged.
+- **First open:** static boot splash with "First open konjam time
+  aagum" (Render free sleep) + not-government line before JS loads;
+  trust strip on home (not government / no payment / never ask
+  Aadhaar-OTP / no login to browse); loading states carry the wake-up
+  hint; offline errors say so plainly with retry.
+- **Trust pages:** `#/privacy`, `#/terms`, `#/about` (CodeQor) in all
+  3 languages, linked from footer/help. No invented contact email —
+  contact is the in-app feedback form.
+- **Feedback/correction (real, moderated):** `#/feedback` guest or
+  logged-in (wrong info / app problem / report problem / other),
+  optional service + reply email, secrets redacted before storage,
+  never public. Admin queue `#/admin/feedback` (new/read/resolved/
+  delete). Service pages and report cards link into it — the old
+  toast-only "report this" button is gone. Export includes own
+  feedback; account delete anonymises it and clears the reply email.
+- **Nearby centre finder:** type area/town → Google Maps search link
+  (`google.com/maps/search`, no API key, no fake listings) on home,
+  service detail and help; tracker detail links its saved office and
+  shows a plain next-step line (overdue/today/need-document/done).
+- **Share/print/SEO:** WhatsApp text refreshes with current ticks,
+  separate Copy-link button, copy checklist text on saved checklists,
+  print margins + hidden finder/nav, per-screen `<title>`, meta
+  description, Open Graph/Twitter, canonical, theme-color, favicon.
+- **PWA/offline:** installable manifest + 192/512/maskable icons,
+  install card (real prompt or browser-menu steps), service worker
+  caches the shell + catalogue GETs only (guides open offline after
+  one online visit); auth/account/admin/writes are never cached;
+  offline banner. `robots.txt` + `sitemap.xml` from the live host.
+- **Security:** Permissions-Policy, COOP, HSTS (production/HTTPS),
+  CSP worker/manifest/object-src, dedicated rate limits for reports
+  (60/min) and feedback (30/min) with `Retry-After`, existing auth/
+  write limits, 32 KB body cap and static allowlist kept.
+- **Fee freshness:** charge card keeps amount + source + checked
+  date, and warns "charge maaralam, official site-la check pannunga"
+  when the checked date is over 90 days old. No fee was changed or
+  invented in this upgrade.
+
 ## Architecture
 
 ```
@@ -291,7 +345,7 @@ Optional config: copy `.env.example` to `.env` and set your own values:
 npm test
 ```
 
-Result on 23 Dec 2026: **28 tests, 28 pass, 0 fail.**
+Result on 23 Dec 2026 (v1.1.0): **46 tests, 46 pass, 0 fail** (34 SQLite/API + 12 Postgres pg-mem).
 (`node --test test/api.test.js` — ephemeral port, in-memory DB via
 `createServer` options, random test passwords, admin via options, no
 real personal data.)
@@ -338,14 +392,17 @@ server.js`, then `GET /` → 200 HTML, `GET /api/health` →
 2 approved sample reports; clean shutdown, and the smoke database was
 deleted afterwards (`data/` left empty, no committed DB).
 
-## Deploy (package ready — NOT deployed yet, owner approval next)
+## Deploy (live; v1.1.0 redeploy = owner approval next)
 
-Deploy package mirrors OfferCheck, which went live 23 Dec 2026 on
-the same free route. **SevaiReady itself is not published/deployed
-and not phone-verified** — the steps below happen only after
-Sreejith (Owner) approves, and he deploys on **his own
-system/browser** (cloud-browser paste failed for OfferCheck; his
-own system worked). Full Tanglish walkthrough: **DEPLOY.md**.
+SevaiReady went live 23 Dec 2026 on the Render free + Neon free
+Postgres route, deployed by Sreejith himself:
+https://sevaiready-codeqor.onrender.com. The v1.1.0 upgrade in this
+repo/ZIP is **not deployed yet** — Sreejith approves and redeploys
+(push + Render deploy on his own system), then phone-checks. The
+schema v2 feedback table is additive (`CREATE TABLE IF NOT EXISTS`),
+so the existing Neon database and 18-service catalogue keep working;
+rolling back to the old code is safe (it ignores the new table).
+Full Tanglish walkthrough: **DEPLOY.md**.
 
 - **Route:** Render free web service (`render.yaml` Blueprint,
   service `sevaiready-codeqor`, `npm ci --omit=dev`, `npm start`,
@@ -413,6 +470,9 @@ own system worked). Full Tanglish walkthrough: **DEPLOY.md**.
 
 ## Next decision for Sreejith
 
-Approve or hold public deployment. Before that: test on his phone, and
-set his own admin email/password in `.env`. Nothing goes public
-without his word.
+Approve the v1.1.0 redeploy (push + Render deploy, his own system),
+then phone-check: button size feel, first-open wait, install/offline,
+feedback submit + admin queue, centre finder Maps link. Optional
+later: a public contact email for the About page, verified helpline
+numbers, forgot-password email (needs a mail provider decision).
+Nothing deploys without his word.

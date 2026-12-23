@@ -993,3 +993,183 @@ test('persistence across server restart with file DB in temp dir', async () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ---------- real-world upgrade: PWA, trust pages, feedback, button sizes ----------
+
+test('PWA shell, manifest, icons, robots, sitemap, meta served; source still hidden', async () => {
+  const home = await get('/');
+  assert.match(home.text, /rel="manifest"/);
+  assert.match(home.text, /property="og:title"/);
+  assert.match(home.text, /name="description"/);
+  assert.match(home.text, /theme-color/);
+  assert.match(home.text, /First open konjam time aagum/, 'boot wake-up message');
+  assert.match(home.text, /government website illa/, 'not-government visible at first open');
+
+  const manifestRes = await get('/manifest.webmanifest');
+  assert.equal(manifestRes.status, 200);
+  const manifest = JSON.parse(manifestRes.text);
+  assert.equal(manifest.short_name, 'SevaiReady');
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.icons.some((i) => i.sizes === '192x192'));
+  assert.ok(manifest.icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable'));
+
+  for (const p of ['/sw.js', '/icon.svg', '/icon-192.png', '/icon-512.png']) {
+    assert.equal((await get(p)).status, 200, `${p} served`);
+  }
+  const sw = await get('/sw.js');
+  assert.match(sw.text, /\/api\\\/services/, 'catalogue cached for offline');
+  assert.ok(!/cache\.put\([^)]*auth/.test(sw.text), 'sw never caches auth');
+  assert.match(sw.text, /method !== 'GET'/, 'sw never caches writes');
+
+  const robots = await get('/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.match(robots.text, /Disallow: \/api\//);
+  assert.match(robots.text, /Sitemap: http/);
+  const sitemap = await get('/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.text, /<urlset/);
+  assert.match(sitemap.text, /#\/privacy/);
+
+  const health = await get('/api/health');
+  assert.equal(health.json.schemaVersion, 2);
+  assert.equal(health.headers.get('permissions-policy'), 'camera=(), microphone=(), geolocation=(), payment=()');
+  assert.equal(health.headers.get('cross-origin-opener-policy'), 'same-origin');
+  assert.match(health.headers.get('content-security-policy'), /worker-src 'self'/);
+  assert.match(health.headers.get('content-security-policy'), /object-src 'none'/);
+  // Allowlist still closed to everything else.
+  for (const p of ['/lib/db.js', '/.env', '/data/app.db', '/public/sw.js']) {
+    assert.equal((await get(p)).status, 404, `${p} must not be served`);
+  }
+});
+
+test('feedback: guest correction redacted, admin queue/resolve/delete, validation, authz', async () => {
+  const marker = `fb-${crypto.randomBytes(4).toString('hex')}`;
+  const created = await post('/api/feedback', {
+    kind: 'correction', service_slug: 'income-certificate',
+    message: `${marker} charge thappu, phone 98765 43210, aadhaar 1234 5678 9012`,
+    contact_email: 'reply@test.example',
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.json.feedback.status, 'new');
+  assert.ok(!created.json.feedback.message.includes('98765'), 'phone redacted');
+  assert.ok(!created.json.feedback.message.includes('1234'), 'aadhaar-like redacted');
+  assert.equal(created.json.feedback.contact_email, undefined, 'reply email not echoed');
+  const id = created.json.feedback.id;
+
+  // Validation + authz.
+  assert.equal((await post('/api/feedback', { kind: 'nope', message: 'hello there' })).status, 400);
+  assert.equal((await post('/api/feedback', { kind: 'other', message: 'hi' })).status, 400);
+  assert.equal((await post('/api/feedback', {
+    kind: 'other', message: 'hello there', service_slug: 'no-such-service',
+  })).status, 400);
+  assert.equal((await post('/api/feedback', {
+    kind: 'other', message: 'hello there', contact_email: 'not-an-email',
+  })).status, 400);
+  assert.equal((await get('/api/admin/feedback')).status, 401, 'guest cannot read feedback');
+  assert.equal((await get('/api/me/feedback')).status, 401);
+
+  const admin = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
+  const queue = await get('/api/admin/feedback?status=new', { cookie: admin.cookie });
+  const item = queue.json.feedback.find((f) => f.id === id);
+  assert.ok(item, 'admin queue has the feedback');
+  assert.equal(item.contact_email, 'reply@test.example', 'admin sees reply email');
+  assert.equal((await patch(`/api/admin/feedback/${id}`,
+    { status: 'bogus' }, { cookie: admin.cookie })).status, 400);
+  const read = await patch(`/api/admin/feedback/${id}`,
+    { status: 'read' }, { cookie: admin.cookie });
+  assert.equal(read.json.feedback.status, 'read');
+  const stats = await get('/api/admin/stats', { cookie: admin.cookie });
+  assert.ok(stats.json.feedback >= 1 && typeof stats.json.feedback_new === 'number');
+  assert.equal((await del(`/api/admin/feedback/${id}`, { cookie: admin.cookie })).status, 200);
+  assert.equal((await del(`/api/admin/feedback/${id}`, { cookie: admin.cookie })).status, 404);
+});
+
+test('feedback: own feedback in export; account delete anonymises + clears reply email', async () => {
+  const email = 'fb-user@test.example';
+  const pw = randPw();
+  const reg = await post('/api/auth/register', { name: 'Fb User', email, password: pw });
+  assert.equal(reg.status, 201);
+  const cookie = reg.cookie;
+  const marker = `fb-own-${crypto.randomBytes(4).toString('hex')}`;
+  const created = await post('/api/feedback', {
+    kind: 'app_problem', message: `${marker} button work aagala`,
+    contact_email: 'fb-reply@test.example',
+  }, { cookie });
+  assert.equal(created.status, 201);
+  const mine = await get('/api/me/feedback', { cookie });
+  assert.equal(mine.json.total, 1);
+  const exported = await get('/api/me/export', { cookie });
+  assert.ok(exported.json.feedback.some((f) => f.message.includes(marker)),
+    'export includes own feedback');
+
+  const deleted = await req('DELETE', '/api/auth/me', { cookie, body: { password: pw } });
+  assert.equal(deleted.status, 200);
+  const admin = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
+  const queue = await get('/api/admin/feedback', { cookie: admin.cookie });
+  const item = queue.json.feedback.find((f) => f.message.includes(marker));
+  assert.ok(item, 'feedback kept for fixing');
+  assert.equal(item.user_id, null, 'anonymised');
+  assert.equal(item.contact_email, '', 'reply email cleared');
+  assert.equal(item.reporter_email, null);
+  await del(`/api/admin/feedback/${item.id}`, { cookie: admin.cookie });
+});
+
+test('feedback rate limit: dedicated bucket returns 429 with Retry-After', async () => {
+  const { srv, url } = await startServer({ dbPath: ':memory:', seedSampleData: false });
+  try {
+    let last = null;
+    for (let i = 0; i < 31; i += 1) {
+      last = await req('POST', '/api/feedback',
+        { body: { kind: 'other', message: `rate check ${i}` } }, url);
+    }
+    assert.equal(last.status, 429, '31st feedback in a minute is limited');
+    assert.equal(last.headers.get('retry-after'), '60');
+  } finally {
+    await stopServer(srv);
+  }
+});
+
+test('button sizes: normal 44-48px proportions, readable text kept (owner fix)', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'public', 'styles.css'), 'utf8');
+  const design = fs.readFileSync(path.join(ROOT, 'DESIGN.md'), 'utf8');
+  const token = (name) => {
+    const m = css.match(new RegExp(`${name}:(\\d+)px`));
+    assert.ok(m, `${name} token present`);
+    return Number(m[1]);
+  };
+  // Before (owner: "buttons ellam perusa iruku"): tap 52, button 56, input 56, nav 68, body 20.
+  assert.equal(token('--tap-min'), 44, 'tap target 44px (was 52)');
+  assert.equal(token('--button-height'), 46, 'button height 46px (was 56)');
+  assert.equal(token('--input-height'), 48, 'input height 48px (was 56)');
+  assert.equal(token('--bottom-nav-height'), 60, 'bottom nav 60px (was 68)');
+  assert.equal(token('--font-size-body'), 18, 'body text still readable 18px (was 20)');
+  assert.ok(token('--button-height') >= 44 && token('--button-height') <= 48);
+  assert.match(css, /\.btn\{min-height:var\(--button-height\);padding:10px 18px;[^}]*font-size:17px/);
+  assert.match(css, /\.chip\{min-height:var\(--tap-min\)/);
+  assert.match(css, /\.doc-row\{[^}]*min-height:56px/);
+  assert.match(design, /buttons ellam\s*\n?perusa iruku/, 'owner correction recorded in DESIGN');
+  // No oversized fixed button heights left in component rules.
+  const withoutTextarea = css.replace(/\ntextarea\.input\{[^}]*\}/, '');
+  for (const m of withoutTextarea.matchAll(/min-height:(\d+)px/g)) {
+    assert.ok(Number(m[1]) <= 72, `no giant min-height ${m[1]}px`);
+  }
+});
+
+test('real-world frontend wiring: trust pages, centre finder, install, offline, share refresh', () => {
+  const appJs = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+  for (const route of ["'#/privacy'", "'#/terms'", "'#/about'", "'#/feedback'", "'#/admin/feedback'"]) {
+    assert.ok(appJs.includes(route), `${route} linked`);
+  }
+  assert.match(appJs, /google\.com\/maps\/search\/\?api=1&query=/, 'maps search URL, no API key');
+  assert.ok(!/AIza[0-9A-Za-z_-]{10,}/.test(appJs), 'no Google API key in frontend');
+  assert.match(appJs, /serviceWorker.*register\('\/sw\.js'\)/, 'service worker registered');
+  assert.match(appJs, /beforeinstallprompt/, 'install prompt handled');
+  assert.match(appJs, /addEventListener\('offline'/, 'offline banner wired');
+  assert.match(appJs, /refreshShareLinks/, 'WhatsApp text refreshes with ticks');
+  assert.match(appJs, /copyLink/, 'copy link button present');
+  assert.ok(!appJs.includes("toast(t('reportThisDone'))"), 'no fake toast-only report button');
+  assert.match(appJs, /kind=report_problem&report=/, 'report problem goes to real feedback');
+  assert.match(appJs, /feeMayChange/, 'stale fee warning present');
+  assert.match(appJs, /trustStrip\(\)/, 'trust strip on home/legal');
+  assert.match(appJs, /centreFinderCard\(/, 'centre finder present');
+});

@@ -17,7 +17,7 @@
 
 1. **Guest-first, no login gate.** Search, service detail, checklist, print, share, and read-aloud work with **no account**. Login is asked only at the moment of saving/tracking/reporting, and the user returns to exactly where they were after login (see §4.2).
 2. **One job per screen, few steps.** Home → tap/search service → checklist. Maximum **3 taps** from home to a tickable checklist. No multi-step wizards for guests.
-3. **Big, readable, tappable.** Base font **18px minimum, 20px preferred** for body copy (see §7.2). Every tap target **≥ 52 × 52px**, with ≥ 8px gap between adjacent targets. Primary buttons full-width on mobile, height **56px**.
+3. **Readable, comfortably tappable (owner correction 23 Dec 2026 evening).** Base font **18px** for body copy. Tap targets **44–48px** tall (primary buttons **46px**), ≥ 8px gap. Owner said the old 52–56px buttons were too big ("buttons ellam perusa iruku") — normal, clean proportions; readable text does not mean giant buttons. See §14.0, which supersedes older 52/56px figures in §3–§12.
 4. **Icon + word, never icon-only.** Every button, nav item, chip, and status pairs a simple line icon with a text label. Meaning is never carried by icon or colour alone.
 5. **Very simple language.** Short sentences (≤ 12 words where possible). Everyday words first (“panam / charge”, “paper / document”), official term second in brackets. No bureaucratic English, no abbreviations without expansion (write “e-Sevai centre”, not “CSC” alone; first use: “e-Sevai / CSC centre”).
 6. **Low-literacy friendly.** Numbers are big and isolated (charge, document count, date). Each document row = one document, one big checkbox, one short “why / example” line. Progress is shown as “3 / 7 ready” **and** a bar, never % alone.
@@ -538,19 +538,19 @@ Frontend defines all of these on `:root` and uses **only** these names for the c
   --color-border:#D6CDBB; --color-border-strong:#7A7261; --color-focus:#175CD3;
   /* type */
   --font-family:"Noto Sans Tamil","Tamil Sangam MN","Latha","Nirmala UI",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-size-body:20px; --font-size-secondary:17px; --font-size-min:16px;
-  --font-size-h1:32px; --font-size-h2:24px; --font-size-h3:20px;
-  --font-size-charge:40px; --font-size-stat:36px;
-  --line-height-body:1.65; --line-height-heading:1.3;
+  --font-size-body:18px; --font-size-secondary:16px; --font-size-min:15px;
+  --font-size-h1:28px; --font-size-h2:22px; --font-size-h3:19px;
+  --font-size-charge:34px; --font-size-stat:30px;
+  --line-height-body:1.55; --line-height-heading:1.3;
   /* spacing / shape */
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
   --space-5:24px; --space-6:32px; --space-7:48px; --space-8:64px;
-  --radius-sm:10px; --radius-md:16px; --radius-lg:20px; --radius-pill:999px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-pill:999px;
   --shadow-card:0 1px 3px rgba(26,26,26,.10),0 4px 14px rgba(26,26,26,.06);
   --shadow-raised:0 6px 24px rgba(26,26,26,.14);
   /* targets / layout */
-  --tap-min:52px; --button-height:56px; --input-height:56px;
-  --bottom-nav-height:68px; --content-max:1120px; --reading-max:760px;
+  --tap-min:44px; --button-height:46px; --input-height:48px;
+  --bottom-nav-height:60px; --content-max:1120px; --reading-max:760px;
   --bp-sm:480px; --bp-md:768px; --bp-lg:1024px; --bp-xl:1280px;
 }
 ```
@@ -631,7 +631,7 @@ Testing signs off each line with evidence (screenshot/measurement), not opinion:
 - [ ] Colour pairings match §7.1 table (spot-check primary button, charge card, danger card, muted text).
 
 **Targets & layout**
-- [ ] Every button/chip/nav item/link-in-flow ≥52px tall (measured at 360px); primary buttons 56px; checklist rows ≥64px with 32px box; gaps ≥8px.
+- [ ] Every button/chip/nav item/link-in-flow 44–48px tall (measured at ~390px); primary buttons 46px, chips/lang/back 44px, inputs 48px; checklist rows ≥56px with 28px box; gaps ≥8px; buttons must not dominate the screen (owner correction, §14.0).
 - [ ] No horizontal scroll at 360px on every screen (§3.1 list); usable at 200% zoom; bottom nav never covers last content/button.
 - [ ] Breakpoints 480/768/1024/1280 behave per §8; admin tables become cards <768px; detail rail order charge→red-flag at desktop.
 
@@ -659,3 +659,116 @@ Testing signs off each line with evidence (screenshot/measurement), not opinion:
 4. No publish/deploy/spend/login-setting change without Owner (Sreejith) approval, per Full Stack Developer Company Team charter.
 
 *— UI/UX Designer Team. Sevai centre ku poradhukku munnaadi, ready-a po.*
+
+---
+
+## 14. Real-World Upgrade Design (23 Dec 2026, evening — Owner: "real world use pannura maari maathu")
+
+UI/UX Designer Team designed this section first; Frontend/Backend/Database
+build to it. Everything in §1–§13 still stands (guest-first, trilingual,
+no dead buttons) except target sizes, corrected in §14.0 below. This section only adds what a real
+person opening the live link needs. No new colours/fonts/tokens.
+
+### 14.0 Button size correction (owner must-fix, supersedes §3–§12 sizes)
+Owner, after using the live app: "Ithuvla SevaiReady mattum buttons ellam
+perusa iruku" (in SevaiReady only, all buttons are too big). Redesign:
+- Primary/secondary/danger buttons: **46px** min-height (was 56px),
+  17px semibold text (was 20px), padding 10px 18px (was 12px 24px),
+  icon 20px. Full-width only where the action is the screen's main job;
+  action grids go 2-column from 480px so six actions don't fill a screen.
+- Chips, language toggle, back button, top/bottom nav items: **44px**
+  (was 52–68px), 15–16px text. Inputs **48px** (was 56px), 18px text.
+  Radio/checkbox rows 48px; checklist rows 56px with 28px box (was
+  64px/32px). Card padding 16px, body text 18px/1.55 — more content
+  per screen on a ~390px phone.
+- Accessibility kept: ≥44px targets (WCAG 2.5.8 AA minimum is 24px;
+  44px matches platform guidance), worded labels, focus ring, contrast
+  unchanged, browser text zoom still reflows. Testing verifies the
+  computed size rules in CSS + renders at ~390px width.
+
+### 14.1 First open (5-second value)
+- Static boot splash inside `#main` (visible before JS runs / while the
+  free host wakes): brand, tagline, "First open konjam time aagum —
+  wait pannunga" in Tanglish + Tamil + English, and the not-a-government
+  line. Replaced by the real screen as soon as the app renders.
+- Home hero keeps search above the fold, then a **trust strip** (icon+word
+  chips, not colour-only): "Government website illa", "Panam katta
+  mudiyadhu", "Aadhaar/OTP ketka maattom", "Login illama paakalam".
+- Every loading state carries the wake-up hint ("first open / sleep apram
+  konjam time aagum"); every error state keeps **Try again** + **Home**,
+  and says "Internet illa" plainly when the device is offline.
+
+### 14.2 Trust pages (footer on every screen)
+- `#/privacy` — what is stored (account name/email, saved checklists,
+  trackers, reports, feedback), what is never asked (Aadhaar/PAN/OTP/
+  payment), redaction of reports/feedback, export + delete routes,
+  cookies (login session only), no ads/tracking sale.
+- `#/terms` — disclaimer/terms: guide only, not government, fees can
+  change, verify on official site, community reports unverified,
+  centre-finder results come from Google Maps, no application/payment.
+- `#/about` — SevaiReady by CodeQor, who it helps, how to give
+  feedback/correction. No invented contact email/phone: contact is the
+  in-app feedback form (owner can add a public email later).
+- Footer links: Help, All services, Reports, Privacy, Terms, About,
+  Feedback — all worded buttons (44–46px, §14.0).
+
+### 14.3 Correction / feedback (real, moderated)
+- `#/feedback` form (guest or logged-in): kind (wrong info/correction,
+  app problem, report problem, other), optional service, message,
+  optional reply email. Secret warning shown; phone/Aadhaar/PAN/email
+  inside the message are redacted before storage, same as reports.
+- Entry points: service detail ("Indha info thappu-na sollunga"), report
+  cards ("Indha report-la problem"), footer, About, Help. The old
+  toast-only "report this" button is removed — every tap must save.
+- Admin `#/admin/feedback`: queue with new/read/resolved, mark + delete.
+  Feedback is never public.
+
+### 14.4 Nearby centre finder (no fake listings)
+- Card on Home + service detail: user types area/town/district, taps
+  "Maps-la paarunga" → Google Maps search URL
+  (`https://www.google.com/maps/search/?api=1&query=e-Sevai+CSC+centre+<area>`)
+  in a new tab. No API key, no invented centre list, honest note:
+  "List Google Maps-la irundhu varum; pogum munnaadi centre open-a nu
+  check pannunga." Empty area = inline error + focus, never a dead tap.
+- Tracker detail: if office/district saved, same Maps search for that
+  office; plus a plain "next step" line per status/due date
+  (overdue → office-ku poonga/call pannunga with reference number;
+  need-document → paper eduthuttu poonga; completed → mudinjidhu).
+
+### 14.5 Shareability + print
+- Service/saved checklist: WhatsApp share (text refreshes with ticks),
+  native Share, **Copy checklist text**, **Copy link** (separate, worded),
+  Print. Shared text ends with link + not-government line.
+- `<title>` updates per screen; meta description, Open Graph/Twitter,
+  canonical, theme-color, favicon + app icons in `index.html`.
+- Print: `@page` margins, hide finder/feedback/install/nav/buttons,
+  keep charge + source + checked date + ticks + disclaimer on paper.
+
+### 14.6 PWA / offline (honest)
+- Installable manifest (name, icons 192/512 + maskable, theme/background
+  from §10 tokens, standalone). Install card on Home: real install
+  prompt when the browser offers it, otherwise worded browser-menu
+  steps — never a button that does nothing.
+- Service worker: app shell cache-first; catalogue GETs
+  (`/api/services`, `/api/categories`, service detail, `/api/stats`)
+  network-first with cache fallback so guides open offline after one
+  online visit. **Never** cache auth/account/admin/report writes or
+  personal data. Offline banner when connectivity drops; cached ticks
+  keep working; saving/tracking honestly needs internet.
+
+### 14.7 Fee freshness + accessibility
+- Charge card always: amount + source link + checked date. If checked
+  date is >90 days old, a warning line appears: "Charge maaralam —
+  official site-la oru time check pannunga." Never a guessed fee.
+- Labels on every new input, focus-visible ring (§9.2), icon+word
+  everywhere, 200% zoom reflow, forced-colours borders, reduced motion.
+
+### 14.8 Acceptance (Testing)
+- Privacy/Terms/About/Feedback reachable from footer in all 3 languages;
+  feedback saves (guest + user), redacts secrets, admin can
+  read/resolve/delete; export includes own feedback; account delete
+  anonymises feedback + clears reply email.
+- Centre finder builds a Maps search URL from typed area only; empty
+  area errors; no centre names hard-coded anywhere.
+- Manifest/icons/sw/robots/sitemap served; sw never caches `/api/auth`,
+  `/api/me`, `/api/admin`; WhatsApp text reflects current ticks.
