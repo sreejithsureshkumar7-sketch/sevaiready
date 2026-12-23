@@ -1,0 +1,41 @@
+# SevaiReady — Render Blueprint, cloud-database free route (not yet deployed)
+# Same route as OfferCheck (live 2026-12-23): Render free app + Neon free
+# Postgres. Owner Sreejith approval required before creating the service,
+# and he deploys it himself on his own system/browser (the cloud-browser
+# paste failed for OfferCheck; his own system worked).
+# Database lives in Neon Postgres (free), NOT on Render's filesystem, so
+# accounts / saved checklists / trackers / reports survive Render free
+# sleep, restart and redeploy. Render free still sleeps after ~15 min idle
+# (first open ~1 min). Use a SECOND Neon project for SevaiReady — do not
+# reuse the OfferCheck database.
+# Secrets (DATABASE_URL, admin password) are entered by Sreejith only in
+# the Render dashboard — never in chat, never in GitHub.
+services:
+  - type: web
+    name: sevaiready-codeqor
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SEED_SAMPLE_DATA
+        value: "false"
+      - key: SESSION_DAYS
+        value: "30"
+      # Set these yourself in the Render dashboard — never in chat or GitHub.
+      # DATABASE_URL = Neon POOLED connection string (host has "-pooler").
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

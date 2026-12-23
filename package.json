@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "description": "SevaiReady by CodeQor — Tamil Nadu government-service readiness guide for common people: document checklists, official charge with source, saved checklists, application tracker, moderated community reports. Not a government site. SQLite local, cloud Postgres (Neon) when DATABASE_URL is set.",
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "sevaiready",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/api.test.js test/postgres.test.js"
+  },
+  "version": "1.0.0"
+}
