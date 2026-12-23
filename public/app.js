@@ -2,323 +2,361 @@
 /* SevaiReady by CodeQor — Frontend. Vanilla JS SPA, hash routing.
    DOM built only with createElement/textContent. No HTML-string injection anywhere. */
 
-/* ---------- i18n: [tamil, tanglish, english] ---------- */
+/* ---------- i18n: [english, tamil] — English | தமிழ் only ---------- */
 var STR = {
-  skip:['முக்கிய பகுதிக்குப் போங்க','Main content ku ponga','Skip to main content'],
-  tagline:['சேவை மையத்துக்குப் போறதுக்கு முன்னாடி, தயாரா போங்க.','Sevai centre ku poradhukku munnaadi, ready-a po.','Before you go to the service centre, go ready.'],
-  heroSub:['என்ன சேவை வேணும்? என்ன ஆவணங்கள், கட்டணம் எவ்வளவு — எல்லாமே இங்க பாருங்க.','Enna service venum? Papers enna, charge evlo — ellame inga paarunga.','Which service do you need? See the documents and the charge here.'],
-  search:['தேடுங்கள்','Thedunga','Search'],
-  searchPlaceholder:['வருமானம் / varumaanam / income certificate — எழுதுங்கள்','income certificate / varumaanam / வருமானம் — type pannunga','Type: income certificate / varumaanam / வருமானம்'],
-  home:['முகப்பு','Home','Home'],
-  allServices:['எல்லா சேவைகளும்','Ellaa service-um','All Services'],
-  reports:['மக்கள் அனுபவம்','Makkal experience','Community reports'],
-  help:['உதவி','Udhavi','Help'],
-  myPage:['என் பக்கம்','En Page','My Page'],
-  login:['உள்நுழையுங்கள்','Login pannunga','Log in'],
-  logout:['வெளியேறுங்கள்','Logout','Log out'],
-  register:['புது கணக்கு உருவாக்குங்கள்','Pudhu account create pannunga','Create a new account'],
-  back:['பின்னாடி','Pinnaadi','Back'],
-  categories:['பிரிவு பாருங்க','Category paarunga','See categories'],
-  popular:['நிறைய பேர் தேடுறது','Romba per theduradhu','Most searched'],
-  seeAllServices:['எல்லா சேவைகளையும் பாருங்க','Ellaa service-um paarunga','See all services'],
-  howItWorks:['எப்படி பயன்படுத்துறது?','Eppadi use pannanum?','How it works'],
-  how1:['சேவையைத் தேடுங்க — தமிழ், Tanglish, English எதுலயும்.','Service thedunga — Tamil, Tanglish, English edhulayum.','Search the service — in Tamil, Tanglish or English.'],
-  how2:['ஆவணங்களை டிக் பண்ணி தயார் பண்ணுங்க.','Papers tick panni ready pannunga.','Tick the documents as you collect them.'],
-  how3:['அதிகாரப்பூர்வ கட்டணம் தெரிஞ்சு, ரசீது வாங்குங்க.','Official charge therinju, receipt vaangunga.','Know the official charge, and take the receipt.'],
-  servicesWord:['சேவைகள்','services','services'],
-  categoriesWord:['பிரிவுகள்','categories','categories'],
-  approvedReportsWord:['வெளியான அனுபவங்கள்','publish aana reports','published reports'],
-  papersNeeded:['ஆவணங்கள் வேணும்','papers venum','papers needed'],
-  officialCharge:['அதிகாரப்பூர்வ கட்டணம்','Official charge','Official charge'],
-  chargeAsk:['கட்டணம் — மையத்தில் கேளுங்க','Charge — centre la kelunga','Charge — ask at the centre'],
-  checkedOn:['சரிபார்த்த நாள்','Checked on','Checked on'],
-  source:['ஆதாரம்','Source','Source'],
-  receiptLine:['ரசீது கண்டிப்பாக வாங்குங்கள்.','Receipt kandippa vaangunga.','Always take the receipt.'],
-  thisIsOfficial:['இதுதான் அதிகாரப்பூர்வ கட்டணம்.','Idhu dhaan official charge.','This is the official charge.'],
-  chargeNotVerified:['கட்டணம் இன்னும் சரிபார்க்கப்படல. மையத்தில் கேட்டு ரசீது வாங்குங்க.','Charge innum check pannala. Centre la kettutu receipt vaangunga.','Charge not verified yet. Ask at the centre and take a receipt.'],
-  extraMoney:['கூடுதல் பணம் கேட்டால்?','Extra panam ketta?','If extra money is asked?'],
-  extraMoneyBody:['அதிகாரப்பூர்வ கட்டணத்தை விட அதிகமா கேட்டா, “அதிகாரப்பூர்வ கட்டணம் இதுதான், ரசீது குடுங்க”னு கேளுங்க.','Official charge vida adhigam ketta, “Official charge idhu dhaan, receipt kudunga” nu kelunga.','If asked more than the official charge, say “This is the official charge, please give a receipt.”'],
-  whatToDo:['என்ன பண்ணனும்? உதவி பாருங்க','Enna pannanum? Udhavi paarunga','What to do? See help'],
-  papersChecklist:['ஆவணங்கள் பட்டியல்','Papers checklist','Documents checklist'],
-  tickReady:['தயாரான ஆவணங்களை டிக் பண்ணுங்க:','Tick pannunga, ready aana papers:','Tick the papers that are ready:'],
-  ready:['தயார்','Ready','Ready'],
-  ofReady:['தயார்','ready','ready'],
-  allReady:['எல்லாமே தயார்! மையத்துக்குப் போகலாம்.','Ellame ready! Centre ku pogalam.','All ready! You can go to the centre.'],
-  mandatory:['கண்டிப்பாக வேணும்','Kandippa venum','Must bring'],
-  optional:['இருந்தா கொண்டு போங்க','Irundha eduthuttu ponga','Bring if you have it'],
-  save:['சேமியுங்கள்','Save pannunga','Save'],
-  saved:['சேமிச்சாச்சு! என் பக்கத்தில் இருக்கு.','Saved! My Page la irukku.','Saved! It is in My Page.'],
-  print:['அச்சிடுங்கள்','Print pannunga','Print'],
-  share:['பகிருங்கள்','Share pannunga','Share'],
-  shareWhatsApp:['WhatsApp-ல பகிருங்க','WhatsApp la share pannunga','Share on WhatsApp'],
-  copyText:['எழுத்தை நகலெடுங்க','Text copy pannunga','Copy text'],
-  copied:['நகலெடுத்தாச்சு','Copy aayidhu','Copied'],
-  copyFailed:['நகலெடுக்க முடியல. கீழ இருக்குற எழுத்தை தேர்ந்தெடுத்து நகலெடுங்க.','Copy panna mudiyala. Keezha irukka text select panni copy pannunga.','Could not copy. Select the text below and copy it.'],
-  readAloud:['படித்துக் காட்டு','Padichu kaattu','Read aloud'],
-  pause:['நிறுத்து','Pause','Pause'],
-  resume:['தொடருங்க','Continue pannunga','Continue'],
-  stop:['முடி','Stop','Stop'],
-  reading:['படிக்கிறேன்…','Padikkiren…','Reading…'],
-  noTamilVoice:['இந்த போன்ல தமிழ் குரல் இல்ல. அதனால படிச்சுக் காட்ட முடியல.','Indha phone la Tamil voice illa. Adhaala padichu kaatta mudiyala.','This phone has no Tamil voice, so read-aloud cannot work.'],
-  noSpeech:['இந்த போன்ல படிச்சுக் காட்டுற வசதி இல்ல.','Indha phone la read-aloud vasadhi illa.','Read-aloud is not available on this phone.'],
-  stepsTitle:['எப்படி விண்ணப்பிக்கணும்?','Eppadi apply pannanum?','How to apply?'],
-  mistakesTitle:['ஏன் நிராகரிக்கப்படும்?','Yen reject aagum?','Why is it rejected?'],
-  whereHow:['எங்க, எப்படி?','Enga, eppadi?','Where and how?'],
-  officialSiteBtn:['அதிகாரப்பூர்வ தளத்துக்குப் போங்க','Official site ku ponga','Go to the official site'],
-  officialSiteNote:['இது அதிகாரப்பூர்வ அரசு தளம். அங்கேதான் விண்ணப்பிக்கணும். SevaiReady-ல விண்ணப்பிக்க முடியாது.','Idhu official government site. Anga dhaan apply pannanum. SevaiReady la apply panna mudiyadhu.','This is the official government site. Apply there. You cannot apply on SevaiReady.'],
-  newTab:['புது tab-ல திறக்கும்','pudhu tab la open aagum','opens in a new tab'],
-  centreLine:['பக்கத்துல இருக்குற e-Sevai / CSC மையம்.','Pakkathula irukka e-Sevai / CSC centre.','Your nearby e-Sevai / CSC centre.'],
-  daysWord:['எத்தனை நாள் ஆகும்','Evlo naal aagum','How many days'],
-  trackBtn:['விண்ணப்பிச்சாச்சு — கண்காணியுங்கள்','Apply panniten — track pannunga','I applied — track it'],
-  communityReports:['மக்கள் அனுபவம்','Makkal experience','Community reports'],
-  unverified:['மக்கள் சொன்னது · சரிபார்க்கப்படவில்லை','User-reported · Unverified','User-reported · Unverified'],
-  seeAllReports:['எல்லா அனுபவங்களையும் பாருங்க','Ellaa report-um paarunga','See all reports'],
-  myExperience:['என் அனுபவத்தைச் சொல்லுங்க','En experience sollunga','Share my experience'],
-  noReportsYet:['இன்னும் அனுபவம் இல்ல. நீங்க முதல்ல சொல்லுங்க.','Innum report illa. Neenga first sollunga.','No reports yet. You can be the first.'],
-  reportThis:['இது தப்புனு சொல்லுங்க','Report this','Report this'],
-  reportThisDone:['சொல்லியாச்சு. நாங்க சரிபார்க்கிறோம்.','Solliyachu. Naanga check pandrom.','Thank you. We will check it.'],
-  oneUser:['ஒரு பயனர்','Oru user','A user'],
-  view:['பாருங்க','Paarunga','View'],
-  loading:['ஏற்றுகிறது… கொஞ்சம் காத்திருங்கள்','Loading… konjam wait pannunga','Loading… please wait'],
-  tryAgain:['மீண்டும் முயற்சி செய்யுங்கள்','Thirumba try pannunga','Try again'],
-  goHome:['முகப்புக்குப் போங்க','Home ku ponga','Go home'],
-  loadError:['இணையம் இல்ல / மெதுவா இருக்கு. கொஞ்சம் காத்திருந்து மீண்டும் முயற்சி செய்யுங்கள்.','Internet illa / slow-a irukku. Konjam wait panni try pannunga.','No internet / it is slow. Wait a little and try again.'],
-  noResults:['இந்தப் பெயரில் சேவை இல்லை. வேறு பெயர் முயற்சி செய்யுங்கள்.','Indha peru la service illa. Vera peru try pannunga.','No service with this name. Try another name.'],
-  all:['எல்லாமே','Ellame','All'],
-  sortLabel:['வரிசை','Sort','Sort'],
-  sortPopular:['அதிகம் தேடுறது முதல்ல','Romba theduradhu first','Most searched first'],
-  sortAZ:['பெயர் A–Z','Peru A–Z','Name A–Z'],
+  skip:['Skip to main content','முக்கிய பகுதிக்குச் செல்லுங்கள்'],
+  byCodeQor:['by CodeQor','CodeQor உருவாக்கியது'],
+  brandLine:['SevaiReady by CodeQor','SevaiReady — CodeQor உருவாக்கியது'],
+  mainNav:['Main','முக்கிய வழிசெலுத்தல்'],
+  metaDescription:['SevaiReady by CodeQor: before you go to an e-Sevai centre, see which documents you need and what the official charge is. In English and Tamil. This is not a government website — apply only on the official site or at the centre.','SevaiReady — CodeQor உருவாக்கியது: e-Sevai மையத்துக்குச் செல்வதற்கு முன், என்ன ஆவணங்கள் வேண்டும், அதிகாரப்பூர்வ கட்டணம் எவ்வளவு என்பதைப் பாருங்கள். ஆங்கிலத்திலும் தமிழிலும். இது அரசு இணையதளம் அல்ல — அதிகாரப்பூர்வ தளத்தில் அல்லது மையத்தில் மட்டுமே விண்ணப்பியுங்கள்.'],
+  tagline:['Before you go to the service centre, go ready.','சேவை மையத்துக்குச் செல்வதற்கு முன், தயாராகச் செல்லுங்கள்.'],
+  heroSub:['Which service do you need? See the documents you need and the official charge here.','என்ன சேவை வேண்டும்? தேவையான ஆவணங்களையும் அதிகாரப்பூர்வ கட்டணத்தையும் இங்கே பாருங்கள்.'],
+  search:['Search','தேடுங்கள்'],
+  searchPlaceholder:['Type a service name, for example: income certificate','சேவையின் பெயரை எழுதுங்கள், எடுத்துக்காட்டு: வருமானம்'],
+  home:['Home','முகப்பு'],
+  allServices:['All Services','எல்லாச் சேவைகளும்'],
+  reports:['Community reports','மக்கள் அனுபவங்கள்'],
+  help:['Help','உதவி'],
+  myPage:['My Page','என் பக்கம்'],
+  login:['Log in','உள்நுழையுங்கள்'],
+  logout:['Log out','வெளியேறுங்கள்'],
+  register:['Create a new account','புதிய கணக்கை உருவாக்குங்கள்'],
+  back:['Back','பின்செல்லுங்கள்'],
+  categories:['See categories','பிரிவுகளைப் பாருங்கள்'],
+  popular:['Most searched','அதிகம் தேடப்படுவது'],
+  seeAllServices:['See all services','எல்லாச் சேவைகளையும் பாருங்கள்'],
+  howItWorks:['How it works','எப்படிப் பயன்படுத்துவது?'],
+  how1:['Search for the service in English or Tamil.','சேவையை ஆங்கிலத்திலோ தமிழிலோ தேடுங்கள்.'],
+  how2:['Tick the documents as you collect them.','ஆவணங்களைச் சேகரிக்கச் சேகரிக்கக் குறியிடுங்கள்.'],
+  how3:['Know the official charge, and take the receipt.','அதிகாரப்பூர்வ கட்டணத்தை அறிந்து, ரசீதை வாங்குங்கள்.'],
+  servicesWord:['services','சேவைகள்'],
+  categoriesWord:['categories','பிரிவுகள்'],
+  approvedReportsWord:['published reports','வெளியான அனுபவங்கள்'],
+  papersNeeded:['documents needed','ஆவணங்கள் வேண்டும்'],
+  officialCharge:['Official charge','அதிகாரப்பூர்வ கட்டணம்'],
+  chargeAsk:['Charge — ask at the centre','கட்டணம் — மையத்தில் கேளுங்கள்'],
+  checkedOn:['Checked on','சரிபார்த்த நாள்'],
+  source:['Source','ஆதாரம்'],
+  receiptLine:['Always take the receipt.','ரசீதைக் கண்டிப்பாக வாங்குங்கள்.'],
+  thisIsOfficial:['This is the official charge.','இதுதான் அதிகாரப்பூர்வ கட்டணம்.'],
+  chargeNotVerified:['The charge is not verified yet. Ask at the centre and take a receipt.','கட்டணம் இன்னும் சரிபார்க்கப்படவில்லை. மையத்தில் கேட்டு ரசீதை வாங்குங்கள்.'],
+  extraMoney:['If extra money is asked?','கூடுதல் பணம் கேட்டால்?'],
+  extraMoneyBody:['If you are asked for more than the official charge, say: “This is the official charge. Please give me a receipt.”','அதிகாரப்பூர்வ கட்டணத்தைவிட அதிகமாகக் கேட்டால், “அதிகாரப்பூர்வ கட்டணம் இதுதான். ரசீது கொடுங்கள்” என்று கேளுங்கள்.'],
+  whatToDo:['What to do? See help','என்ன செய்ய வேண்டும்? உதவியைப் பாருங்கள்'],
+  papersChecklist:['Documents checklist','ஆவணங்கள் பட்டியல்'],
+  tickReady:['Tick the documents that are ready:','தயாராக உள்ள ஆவணங்களைக் குறியிடுங்கள்:'],
+  ready:['Ready','தயார்'],
+  ofReady:['ready','தயார்'],
+  allReady:['All ready! You can go to the centre.','எல்லாம் தயார்! மையத்துக்குச் செல்லலாம்.'],
+  mandatory:['Must bring','கண்டிப்பாகக் கொண்டு செல்ல வேண்டும்'],
+  optional:['Bring if you have it','இருந்தால் கொண்டு செல்லுங்கள்'],
+  save:['Save','சேமியுங்கள்'],
+  saved:['Saved! It is in My Page.','சேமிக்கப்பட்டது! என் பக்கத்தில் உள்ளது.'],
+  print:['Print','அச்சிடுங்கள்'],
+  share:['Share','பகிருங்கள்'],
+  shareWhatsApp:['Share on WhatsApp','WhatsApp-இல் பகிருங்கள்'],
+  copyText:['Copy text','உரையை நகலெடுங்கள்'],
+  copied:['Copied','நகலெடுக்கப்பட்டது'],
+  copyFailed:['Could not copy. Select the text below and copy it.','நகலெடுக்க முடியவில்லை. கீழே உள்ள உரையைத் தேர்ந்தெடுத்து நகலெடுங்கள்.'],
+  readAloud:['Read aloud','படித்துக் காட்டுங்கள்'],
+  pause:['Pause','இடைநிறுத்துங்கள்'],
+  resume:['Continue','தொடருங்கள்'],
+  stop:['Stop','நிறுத்துங்கள்'],
+  reading:['Reading…','படிக்கிறேன்…'],
+  noTamilVoice:['This phone has no Tamil voice, so read-aloud cannot work in Tamil.','இந்தத் தொலைபேசியில் தமிழ்க் குரல் இல்லை. அதனால் தமிழில் படித்துக் காட்ட முடியாது.'],
+  noEnglishVoice:['This phone has no English voice, so read-aloud cannot work in English.','இந்தத் தொலைபேசியில் ஆங்கிலக் குரல் இல்லை. அதனால் ஆங்கிலத்தில் படித்துக் காட்ட முடியாது.'],
+  noSpeech:['Read-aloud is not available on this phone.','இந்தத் தொலைபேசியில் படித்துக் காட்டும் வசதி இல்லை.'],
+  stepsTitle:['How to apply?','எப்படி விண்ணப்பிப்பது?'],
+  mistakesTitle:['Why is it rejected?','ஏன் நிராகரிக்கப்படுகிறது?'],
+  whereHow:['Where and how?','எங்கே, எப்படி?'],
+  officialSiteBtn:['Go to the official site','அதிகாரப்பூர்வ தளத்துக்குச் செல்லுங்கள்'],
+  officialSiteNote:['This is the official government site. Apply there. You cannot apply on SevaiReady.','இது அதிகாரப்பூர்வ அரசு தளம். அங்கே விண்ணப்பியுங்கள். SevaiReady-இல் விண்ணப்பிக்க முடியாது.'],
+  newTab:['opens in a new tab','புதிய தாவலில் திறக்கும்'],
+  centreLine:['Your nearby e-Sevai / CSC centre.','உங்களுக்கு அருகில் உள்ள e-Sevai / CSC மையம்.'],
+  daysWord:['How many days','எத்தனை நாட்கள் ஆகும்'],
+  daysSuffix:['days','நாட்கள்'],
+  trackBtn:['I applied — track it','விண்ணப்பித்துவிட்டேன் — கண்காணியுங்கள்'],
+  communityReports:['Community reports','மக்கள் அனுபவங்கள்'],
+  unverified:['User-reported · Unverified','மக்கள் தெரிவித்தது · சரிபார்க்கப்படவில்லை'],
+  seeAllReports:['See all reports','எல்லா அனுபவங்களையும் பாருங்கள்'],
+  myExperience:['Share my experience','என் அனுபவத்தைத் தெரிவியுங்கள்'],
+  noReportsYet:['No reports yet. You can be the first.','இன்னும் அனுபவங்கள் இல்லை. நீங்கள் முதலில் தெரிவிக்கலாம்.'],
+  reportThis:['Report this','இதைத் தெரிவியுங்கள்'],
+  reportThisDone:['Thank you. We will check it.','நன்றி. நாங்கள் சரிபார்க்கிறோம்.'],
+  oneUser:['A user','ஒரு பயனர்'],
+  view:['View','பாருங்கள்'],
+  loading:['Loading… please wait','ஏற்றுகிறது… காத்திருங்கள்'],
+  tryAgain:['Try again','மீண்டும் முயற்சி செய்யுங்கள்'],
+  goHome:['Go home','முகப்புக்குச் செல்லுங்கள்'],
+  loadError:['No internet, or it is slow. Wait a little and try again.','இணையம் இல்லை அல்லது மெதுவாக உள்ளது. சிறிது காத்திருந்து மீண்டும் முயற்சி செய்யுங்கள்.'],
+  noResults:['No service with this name. Try another name.','இந்தப் பெயரில் சேவை இல்லை. வேறு பெயரை முயற்சி செய்யுங்கள்.'],
+  all:['All','எல்லாம்'],
+  sortLabel:['Sort','வரிசைப்படுத்துங்கள்'],
+  sortPopular:['Most searched first','அதிகம் தேடப்படுவது முதலில்'],
+  sortAZ:['Name A–Z','பெயர் வரிசையில்'],
   disclaimerFull:[
-    'இது அரசு இணையதளம் அல்ல. SevaiReady ஒரு உதவி இணையதளம் மட்டுமே — என்ன ஆவணங்கள் வேணும், அதிகாரப்பூர்வ கட்டணம் எவ்வளவு என்பதை முன்னாடியே தெரியப்படுத்த. விண்ணப்பிக்க, அதிகாரப்பூர்வ அரசு தளம் அல்லது e-Sevai மையத்துக்குத்தான் போகணும். இங்கே பணம் கட்ட முடியாது, ஆதார்/PAN/OTP கேட்க மாட்டோம். கட்டண விவரம் ஆதாரத்தோடு கொடுத்திருக்கோம், சரிபார்த்த நாளும் இருக்கு — போகும் முன்னாடி ஒரு முறை சரிபார்த்துக்கோங்க.',
-    'Idhu government website illa. SevaiReady oru udhavi website dhaan — papers enna venum, official charge evlo nu munnaadiye theriyapadutha. Apply panna, official government site illa e-Sevai centre ku dhaan poganum. Inga panam katta mudiyadhu, Aadhaar/PAN/OTP ketka maattom. Charge details source-oda kuduthirukkom, checked date-um irukku — pogum munnaadi oru time check pannikonga.',
-    'This is not a government website. SevaiReady is only a help website — to know in advance which documents you need and what the official charge is. To apply, go to the official government site or an e-Sevai centre. You cannot pay here, and we never ask for Aadhaar/PAN/OTP. Charges are shown with their source and checked date — please verify once before you go.'],
-  disclaimerShort:['இது அரசு இணையதளம் இல்ல','Idhu government website illa','This is not a government website'],
-  secretWarning:['ஆதார் / PAN / OTP எண்ணை இங்கே எழுதாதீங்க.','Aadhaar / PAN / OTP number inga type pannadhinga.','Do not type Aadhaar / PAN / OTP numbers here.'],
-  weNeverAsk:['ஆதார் / PAN / OTP இங்கே கேட்க மாட்டோம்.','Aadhaar / PAN / OTP inga ketka maattom.','We never ask for Aadhaar / PAN / OTP here.'],
-  loginReason:['சேமிக்க / கண்காணிக்க முதல்ல உள்நுழையுங்க. இலவசம்தான்.','Save panna / track panna first login pannunga. Free dhaan.','Log in first to save / track. It is free.'],
-  email:['மின்னஞ்சல் (Email)','Email','Email'],
-  password:['கடவுச்சொல் (Password)','Password','Password'],
-  yourName:['உங்க பெயர்','Ungal peru (name)','Your name'],
-  showPw:['காட்டு','Kaattu','Show'],
-  hidePw:['மறை','Maraichidu','Hide'],
-  pwRule:['8 எழுத்துக்கு மேல, ஒரு எண்ணும் வேணும்.','8 letters-ku mela, oru number-um venum.','More than 8 letters, and one number.'],
-  noAccount:['கணக்கு இல்லையா?','Account illa?','No account?'],
-  haveAccount:['ஏற்கனவே கணக்கு இருக்கா?','Account already irukka?','Already have an account?'],
-  required:['இது கண்டிப்பாக வேணும்.','Idhu kandippa venum.','This is required.'],
-  wrongPw:['கடவுச்சொல் சரியில்லை. மீண்டும் முயற்சி செய்யுங்கள்.','Password sari illa. Thirumba try pannunga.','Password is not correct. Please try again.'],
-  emailInvalid:['Email சரியா எழுதுங்க.','Email sariya type pannunga.','Type a correct email.'],
-  pwShort:['கடவுச்சொல் 8 எழுத்துக்கு மேல, ஒரு எண்ணும் வேணும்.','Password 8 letters-ku mela, oru number-um venum.','Password needs more than 8 letters and one number.'],
-  fixErrors:['கீழ இருக்குறதை சரி பண்ணுங்க:','Keezha irukkuradha sari pannunga:','Please fix these:'],
-  welcome:['வணக்கம்','Vanakkam','Hello'],
-  followupDueTitle:['இன்னிக்கு கேளுங்கள்','Inniki follow-up pannunga','Follow up today'],
-  followupToday:['இன்னிக்கு கேக்கணும்','inniki kelunga','ask today'],
-  daysLate:['நாள் தாமதம் — இன்னிக்கு கேளுங்க','days late — inniki follow-up pannunga','days late — follow up today'],
-  savedChecklists:['என் சேமிச்ச பட்டியல்','En saved checklist','My saved checklists'],
-  myTrackers:['என் விண்ணப்ப கண்காணிப்பு','En application tracker','My application trackers'],
-  myReports:['என் அனுபவங்கள்','En reports','My reports'],
-  accountData:['கணக்கு / தகவல்','Account / Data','Account / Data'],
-  searchNewService:['புது சேவை தேடுங்க','Pudhu service thedunga','Search a new service'],
-  addTracker:['கண்காணிப்பு சேருங்க','Tracker add pannunga','Add a tracker'],
-  emptyDashboard:['இன்னும் எதுவும் இல்ல. சேவை தேடி, பட்டியலை சேமிங்க.','Innum edhuvum illa. Service thedi, checklist save pannunga.','Nothing here yet. Search a service and save its checklist.'],
-  noSaved:['இன்னும் எதுவும் சேமிக்கல.','Innum edhuvum save pannala.','You have not saved anything yet.'],
-  remove:['நீக்குங்க','Remove pannunga','Remove'],
-  deleteWord:['நீக்குங்க','Delete pannunga','Delete'],
-  cancel:['வேண்டாம்','Vendam','Cancel'],
-  yesRemove:['ஆமா, நீக்குங்க','Aama, remove pannunga','Yes, remove it'],
-  confirmRemoveChecklist:['இந்த சேமிச்ச பட்டியலை நீக்கவா?','Indha saved checklist remove pannava?','Remove this saved checklist?'],
-  removed:['நீக்கியாச்சு.','Remove aayidhu.','Removed.'],
-  editTitle:['பெயரை மாத்துங்க','Peru maathunga','Edit name'],
-  checklistTitle:['பட்டியல் பெயர்','Checklist peru','Checklist name'],
-  savedOn:['சேமிச்ச நாள்','Saved on','Saved on'],
-  trackerListEmpty:['கண்காணிப்பு இல்ல. விண்ணப்பிச்சா, இங்க சேருங்க.','Tracker illa. Apply pannina, inga add pannunga.','No trackers. When you apply, add it here.'],
-  filterDue:['கேக்க வேண்டியது','Follow-up due','Follow-up due'],
-  filterDone:['முடிஞ்சது','Mudinjidhu','Completed'],
-  appliedOn:['விண்ணப்பிச்ச நாள்','Apply panna date','Applied on'],
-  nextFollowup:['அடுத்து கேக்க வேண்டிய நாள்','Adutha follow-up date','Next follow-up date'],
-  followupWord:['கேக்க வேண்டியது','Follow-up','Follow-up'],
-  statusWord:['நிலை','Status','Status'],
-  titleWord:['பெயர்','Peru / Title','Title'],
-  serviceWord:['சேவை','Service','Service'],
-  selectService:['சேவையைத் தேர்ந்தெடுங்க','Service select pannunga','Select a service'],
-  noService:['சேவை இல்ல / வேற','Service illa / vera','No service / other'],
-  officeName:['மையம் / அலுவலகப் பெயர் (விருப்பம்)','Centre / office peru (optional)','Centre / office name (optional)'],
-  district:['மாவட்டம்','District','District'],
-  referenceNo:['ரசீது / விண்ணப்ப எண் (விருப்பம்)','Receipt / application number (optional)','Receipt / application number (optional)'],
-  noteWord:['குறிப்பு (விருப்பம்)','Note (optional)','Note (optional)'],
-  whereApplied:['எங்க விண்ணப்பிச்சீங்க?','Enga apply panninga?','Where did you apply?'],
-  kindWord:['வகை','Vagai / Kind','Kind'],
-  kindApplication:['விண்ணப்பம்','Application','Application'],
-  kindComplaint:['புகார்','Complaint','Complaint'],
-  saveTracker:['சேமியுங்கள்','Save pannunga','Save'],
-  editWord:['மாத்துங்க','Edit pannunga','Edit'],
-  changeStatus:['நிலையை மாத்துங்க','Status maathunga','Change status'],
-  history:['வரலாறு','History','History'],
-  confirmDeleteTracker:['இந்த கண்காணிப்பை நீக்கவா?','Indha tracker delete pannava?','Delete this tracker?'],
-  deleted:['நீக்கியாச்சு.','Delete aayidhu.','Deleted.'],
-  updated:['மாத்தியாச்சு.','Update aayidhu.','Updated.'],
-  reportsExplainer:['இது மக்கள் சொன்ன அனுபவம். சரிபார்க்க முடியாது — மக்கள் சொன்னது, சரிபார்க்கப்படவில்லை. அதிகாரப்பூர்வ கட்டணத்தைதான் நம்புங்க.','Idhu makkal sonna experience. Check panna mudiyadhu — user-reported, unverified. Official charge dhaan nambunga.','These are people’s experiences. They cannot be verified — user-reported, unverified. Trust the official charge.'],
-  townSearch:['ஊர் / மாவட்டம் தேடுங்க','Oor / district thedunga','Search town / district'],
-  prevPage:['முன்னாடி','Pinnaadi page','Previous'],
-  nextPage:['அடுத்து','Adutha page','Next'],
-  pageWord:['பக்கம்','Page','Page'],
-  submitReportTitle:['உங்க அனுபவத்தைச் சொல்லுங்க','Ungal experience sollunga','Share your experience'],
-  officeLabel:['மையம் இருக்குற ஊர் (ஊர் மட்டும்)','Centre irukka oor (town mattum)','Town of the centre (town only)'],
-  experienceType:['என்ன நடந்துச்சு?','Enna nadandhuchu?','What happened?'],
-  expExtra:['கூடுதல் பணம் கேட்டாங்க','Extra panam kettaanga','Extra money was asked'],
-  expExtraDoc:['கூடுதல் ஆவணம் கேட்டாங்க','Extra document kettaanga','Extra document was asked'],
-  expDelay:['ரொம்ப நாள் ஆச்சு','Romba naal aachu','It took many days'],
-  expGood:['சுலபமா முடிஞ்சது','Sulabama mudinjidhu','It went smoothly'],
-  expOther:['வேற','Vera','Other'],
-  daysTaken:['எத்தனை நாள் ஆச்சு? (விருப்பம்)','Evlo naal aachu? (optional)','How many days did it take? (optional)'],
-  summaryWord:['என்ன நடந்துச்சு? கொஞ்சம் சொல்லுங்க','Enna nadandhuchu? Konjam sollunga','What happened? Tell a little'],
-  summarySecret:['பெயர், போன், ஆதார், PAN, OTP எழுதாதீங்க.','Peru, phone, Aadhaar, PAN, OTP type pannadhinga.','Do not type name, phone, Aadhaar, PAN or OTP.'],
-  beforeSubmit:['முதல்ல நாங்க சரிபார்க்கிறோம். அப்புறம்தான் எல்லாருக்கும் தெரியும்.','First check pannuvom. Apram dhaan ellarukkum theriyum.','We check first. Only then everyone can see it.'],
-  submitReport:['அனுப்புங்க','Report anuppunga','Send report'],
-  reportSent:['அனுப்பியாச்சு. சரிபார்த்த பிறகு வெளியாகும்.','Report anupiyachu. Check panna apram publish aagum.','Report sent. It will be published after checking.'],
-  pendingWord:['சரிபார்க்கிறோம்','Check pandrom','We are checking'],
-  publishedWord:['வெளியாயிடுச்சு','Publish aayidhu','Published'],
-  rejectedWord:['வெளியிட முடியல','Publish panna mudiyala','Could not publish'],
-  reasonWord:['காரணம்','Kaaranam','Reason'],
-  confirmDeleteReport:['இந்த அனுபவத்தை நீக்கவா?','Indha report delete pannava?','Delete this report?'],
-  accountTitle:['என் கணக்கு','En account','My account'],
-  languageWord:['மொழி / Mozhi / Language','மொழி / Mozhi / Language','மொழி / Mozhi / Language'],
-  changePassword:['கடவுச்சொல்லை மாத்துங்க','Password maathunga','Change password'],
-  currentPassword:['இப்போ இருக்குற கடவுச்சொல்','Ippo irukka password','Current password'],
-  newPassword:['புது கடவுச்சொல்','Pudhu password','New password'],
-  passwordChanged:['கடவுச்சொல் மாத்தியாச்சு.','Password maathiyachu.','Password changed.'],
-  downloadData:['என் தகவலைப் பதிவிறக்குங்கள்','En data download pannunga','Download my data'],
-  downloadDataBody:['சேமிச்ச பட்டியல், கண்காணிப்பு, அனுபவங்கள் எல்லாமே ஒரு file-ஆ வரும்.','Saved checklist, tracker, reports ellame oru file-a varum.','Saved checklists, trackers and reports come as one file.'],
-  downloadBtn:['பதிவிறக்குங்க','Download pannunga','Download'],
-  downloaded:['பதிவிறக்கியாச்சு.','Download aayidhu.','Downloaded.'],
-  dangerZone:['ஆபத்து பகுதி','Danger zone','Danger zone'],
-  deleteAccount:['கணக்கை நீக்குங்கள்','Account delete pannunga','Delete my account'],
-  deleteAccountBody:['கணக்கை நீக்கினா, சேமிச்ச பட்டியலும் கண்காணிப்பும் எல்லாமே போயிடும்.','Account delete panna, saved checklist + tracker ellame poayidum.','If you delete your account, saved checklists and trackers are gone.'],
-  deleteStep2:['உறுதி பண்ண, உங்க கடவுச்சொல்லை எழுதுங்க.','Confirm panna, ungal password type pannunga.','To confirm, type your password.'],
-  yesDeleteAccount:['ஆமா, நீக்குங்க','Aama, delete pannunga','Yes, delete it'],
-  accountDeleted:['கணக்கு நீக்கியாச்சு.','Account delete aayidhu.','Account deleted.'],
-  helpTitle:['உதவி / உதவி எண்கள்','Udhavi / Helplines','Help / Helplines'],
-  helpExtraTitle:['கூடுதல் பணம் கேட்டா என்ன பண்ணனும்?','Extra panam ketta enna pannanum?','If extra money is asked, what to do?'],
-  helpExtra1:['ரசீது கேளுங்க.','Receipt kelunga.','Ask for a receipt.'],
-  helpExtra2:['அதிகாரப்பூர்வ கட்டணத்தைக் காட்டுங்க.','Official charge kaattunga.','Show the official charge.'],
-  helpExtra3:['வேற மையத்துல பாருங்க.','Vera centre paarunga.','Try another centre.'],
-  helpExtra4:['மையத்துல புகார் பதிவேட்டுல எழுதுங்க.','Centre la complaint register la ezhudhunga.','Write in the complaint register at the centre.'],
-  helpRejectTitle:['ஆவணம் நிராகரிச்சா என்ன பண்ணனும்?','Paper reject aana enna pannanum?','If a document is rejected, what to do?'],
-  helpRejectBody:['ஏன் நிராகரிச்சாங்கனு கேட்டு எழுதி வாங்குங்க. பெயர் எழுத்து எல்லா ஆவணத்துலயும் ஒரே மாதிரி இருக்கானு பாருங்க. சரி பண்ணிட்டு மீண்டும் போங்க.','Yen reject pannaanga nu kettutu ezhudhi vaangunga. Peru spelling ellaa paper-layum onne maadhiri irukka nu paarunga. Sari pannittu thirumba ponga.','Ask why, and get it in writing. Check the name spelling is the same on every paper. Fix it and go again.'],
-  helplinesTitle:['உதவி எண்கள்','Helpline numbers','Helpline numbers'],
-  helplinesEmpty:['உதவி எண்கள் சரிபார்த்து சேர்க்கிறோம். அதுவரைக்கும் மையத்துல புகார் பதிவேட்டுல எழுதுங்க.','Helpline numbers check panni add pandrom. Adhu varaikkum centre la complaint register la ezhudhunga.','We are checking helpline numbers before adding them. Until then, write in the complaint register at the centre.'],
-  aboutTitle:['SevaiReady பத்தி','SevaiReady pathi','About SevaiReady'],
-  aboutBody:['SevaiReady by CodeQor — மையத்துக்குப் போறதுக்கு முன்னாடி தயாராக உதவுற வலைதளம். இங்க விண்ணப்பிக்க முடியாது, பணம் கட்ட முடியாது.','SevaiReady by CodeQor — centre ku poradhukku munnaadi ready aaga udhavura website. Inga apply panna mudiyadhu, panam katta mudiyadhu.','SevaiReady by CodeQor — a website to get ready before going to the centre. You cannot apply or pay here.'],
-  notFound:['இந்தப் பக்கம் இல்ல.','Indha page illa.','This page does not exist.'],
-  adminTitle:['Admin','Admin','Admin'],
-  adminQueue:['சரிபார்க்க வேண்டியவை','Queue — check panna vendiyadhu','Moderation queue'],
-  adminServices:['சேவைகள்','Services','Services'],
-  adminUsers:['பயனர்கள்','Users','Users'],
-  adminStats:['எண்ணிக்கை','Stats','Stats'],
-  approve:['ஒப்புக்கோங்க','Approve pannunga','Approve'],
-  reject:['நிராகரிங்க','Reject pannunga','Reject'],
-  rejectReason:['நிராகரிக்க காரணம் (பயனருக்கு தெரியும்)','Reject reason (user ku theriyum)','Reject reason (user will see it)'],
-  rejectConfirm:['நிராகரிப்பை உறுதி பண்ணுங்க','Reject confirm pannunga','Confirm reject'],
-  queueEmpty:['சரிபார்க்க எதுவும் இல்ல. எல்லாமே சரிபார்த்தாச்சு.','Queue empty. Ellame check panniyachu.','Queue empty. Everything is checked.'],
-  statusFilter:['நிலை','Status','Status'],
-  feeText:['கட்டணம் (எழுத்து)','Charge / fee text','Fee text'],
-  daysText:['நாள் (எழுத்து)','Days text','Days text'],
-  sourceName:['ஆதாரப் பெயர்','Source peru','Source name'],
-  sourceUrl:['ஆதார இணைப்பு','Source link','Source link'],
-  officialUrl:['அதிகாரப்பூர்வ இணைப்பு','Official link','Official link'],
-  verifiedDate:['சரிபார்த்த நாள்','Checked / verified date','Verified date'],
-  activeWord:['காட்டுங்க (active)','Kaattunga (active)','Show (active)'],
-  staleWord:['சரிபாருங்க — பழைய தகவல்','Check pannunga — pazhaya details','Check — old details'],
-  roleWord:['பொறுப்பு','Role','Role'],
-  joinedWord:['சேர்ந்த நாள்','Joined date','Joined'],
-  searchUsers:['பயனர் தேடுங்க','User thedunga','Search users'],
-  searchServices:['சேவை தேடுங்க','Service thedunga','Search services'],
-  closeWord:['மூடுங்க','Close pannunga','Close'],
-  printedOn:['அச்சிட்ட நாள்','Printed','Printed'],
-  sessionExpired:['மீண்டும் உள்நுழையுங்க.','Thirumba login pannunga.','Please log in again.'],
-  langChanged:['மொழி மாத்தியாச்சு','Mozhi maathiyachu','Language changed'],
-  wakeHint:['முதல் முறை / தூங்கின பிறகு திறக்க கொஞ்சம் நேரம் ஆகும். காத்திருங்க.','First open / sleep apram open panna konjam time aagum. Wait pannunga.','First open, or after sleep, may take a little time. Please wait.'],
-  offlineNow:['இணையம் இல்ல. சேமிச்ச வழிகாட்டி திறக்கலாம்; சேமிக்க/அனுப்ப இணையம் வேணும்.','Internet illa. Save aana guide open aagalam; save/send panna internet venum.','No internet. Saved guides may open; saving/sending needs internet.'],
-  trustNoGov:['அரசு வலைதளம் இல்ல','Government website illa','Not a government website'],
-  trustNoPay:['இங்க பணம் கட்ட முடியாது','Inga panam katta mudiyadhu','No payment here'],
-  trustNoSecret:['ஆதார் / OTP கேக்க மாட்டோம்','Aadhaar / OTP ketka maattom','We never ask Aadhaar / OTP'],
-  trustGuest:['Login இல்லாம பாக்கலாம்','Login illama paakalam','No login needed to browse'],
-  privacyWord:['தனியுரிமை','Privacy','Privacy'],
-  termsWord:['விதிகள் / பொறுப்பு','Terms / Disclaimer','Terms / Disclaimer'],
-  aboutWord:['SevaiReady பத்தி','SevaiReady pathi','About'],
-  feedbackWord:['கருத்து / திருத்தம்','Feedback / Correction','Feedback / Correction'],
-  correctionBtn:['இந்த தகவல் தப்புனா சொல்லுங்க','Indha info thappu-na sollunga','Tell us if this info is wrong'],
-  feedbackTitle:['கருத்து / திருத்தம் அனுப்புங்க','Feedback / correction anuppunga','Send feedback / correction'],
-  feedbackIntro:['தப்பான கட்டணம், ஆவணம், இல்ல app பிரச்சனை — இங்க சொல்லுங்க. Login தேவையில்ல. இது public-ஆ வராது.','Thappaana charge, paper, illa app problem — inga sollunga. Login thevai illa. Idhu public-a varadhu.','Wrong charge, document, or an app problem — tell us here. No login needed. This is not published.'],
-  feedbackKind:['என்ன விஷயம்?','Enna vishayam?','What is it about?'],
-  kindCorrection:['தகவல் தப்பு / திருத்தம்','Info thappu / correction','Wrong info / correction'],
-  kindApp:['App பிரச்சனை','App problem','App problem'],
-  kindReport:['Report-ல பிரச்சனை','Report-la problem','Problem with a report'],
-  kindOther:['வேற','Vera','Other'],
-  feedbackMessage:['என்ன தப்பு / என்ன வேணும்?','Enna thappu / enna venum?','What is wrong / what do you need?'],
-  feedbackEmail:['பதில் வேணும்னா email (optional)','Reply venum-na email (optional)','Email for a reply (optional)'],
-  feedbackSend:['அனுப்புங்க','Anuppunga','Send'],
-  feedbackSent:['Feedback அனுப்பியாச்சு. நன்றி! சரிபார்த்து சரி பண்ணுவோம்.','Feedback anupiyachu. Nandri! Check panni sari pannuvom.','Feedback sent. Thank you! We will check and fix it.'],
-  centreTitle:['பக்கத்துல e-Sevai centre கண்டுபிடிங்க','Pakkathula e-Sevai centre kandupidinga','Find a nearby e-Sevai centre'],
-  centreBody:['உங்க ஊர் / area எழுதுங்க. Google Maps-ல centre list காட்டுவோம்.','Unga oor / area type pannunga. Google Maps-la centre list kaattuvom.','Type your town / area. We will show centres on Google Maps.'],
-  centreArea:['ஊர் / area / district','Oor / area / district','Town / area / district'],
-  centreBtn:['Maps-ல பாருங்க','Maps-la paarunga','See on Maps'],
-  centreNote:['List Google Maps-ல இருந்து வரும். போறதுக்கு முன்னாடி centre திறந்திருக்கானு பாருங்க.','List Google Maps-la irundhu varum. Pogum munnaadi centre open-a nu check pannunga.','The list comes from Google Maps. Check the centre is open before you go.'],
-  centreEmpty:['ஊர் / area எழுதுங்க.','Oor / area type pannunga.','Please type your town / area.'],
-  copyLink:['Link copy பண்ணுங்க','Link copy pannunga','Copy link'],
-  linkCopied:['Link copy ஆயிடுச்சு','Link copy aayidhu','Link copied'],
-  feeMayChange:['கட்டணம் மாறலாம் — போறதுக்கு முன்னாடி official site-ல ஒரு தடவ பாருங்க.','Charge maaralam — pogum munnaadi official site-la oru time check pannunga.','Charges can change — check once on the official site before you go.'],
-  installTitle:['Phone-ல app மாதிரி வச்சுக்கோங்க','Phone-la app maadhiri vachukonga','Keep it like an app on your phone'],
-  installBody:['Install பண்ணா home screen-ல இருந்து திறக்கலாம். ஒரு தடவ பாத்த guide internet இல்லாமயும் திறக்கும்.','Install panna home screen-la irundhu open pannalam. Oru time paatha guide internet illama-yum open aagum.','Install to open from your home screen. Guides you opened once can open without internet.'],
-  installBtn:['Install பண்ணுங்க','Install pannunga','Install'],
-  installSteps:['Browser menu (⋮) → “Add to Home screen” / “Install app” தட்டுங்க.','Browser menu (⋮) → “Add to Home screen” / “Install app” tap pannunga.','Browser menu (⋮) → tap “Add to Home screen” / “Install app”.'],
-  nextStep:['அடுத்து என்ன பண்ணனும்?','Aduthu enna pannanum?','What to do next'],
-  nextOverdue:['Follow-up நாள் முடிஞ்சிடுச்சு. Receipt / reference number எடுத்துட்டு office-க்கு போங்க இல்ல call பண்ணுங்க.','Follow-up date mudinjidhu. Receipt / reference number eduthuttu office-ku ponga illa call pannunga.','Follow-up date has passed. Go to the office or call, with your receipt / reference number.'],
-  nextToday:['இன்னைக்கு follow-up நாள். Receipt எடுத்துட்டு போங்க.','Innaiku follow-up date. Receipt eduthuttu ponga.','Follow-up is today. Take your receipt and go.'],
-  nextNeedDoc:['கேட்ட ஆவணத்த எடுத்துட்டு office-க்கு போங்க. குடுத்த பிறகு இங்க status மாத்துங்க.','Ketta paper eduthuttu office-ku ponga. Kudutha apram inga status maathunga.','Take the asked document to the office. Then update the status here.'],
-  nextDone:['இது முடிஞ்சிடுச்சு. Receipt-அ பத்திரமா வச்சுக்கோங்க.','Idhu mudinjidhu. Receipt-a bathirama vachukonga.','This is done. Keep the receipt safe.'],
-  nextWaiting:['காத்திருங்க. Follow-up நாள் வந்தா receipt எடுத்துட்டு போங்க.','Wait pannunga. Follow-up date vandha receipt eduthuttu ponga.','Please wait. On the follow-up date, take your receipt and go.'],
-  officeMaps:['Office-அ Maps-ல பாருங்க','Office-a Maps-la paarunga','See office on Maps'],
-  adminFeedback:['Feedback','Feedback','Feedback'],
-  fbNew:['புதுசு','Pudhu (new)','New'],
-  fbRead:['பாத்தாச்சு','Paathachu (read)','Read'],
-  fbResolved:['சரி பண்ணியாச்சு','Sari panniyachu (resolved)','Resolved'],
-  fbEmpty:['Feedback எதுவும் இல்ல.','Feedback edhuvum illa.','No feedback.']
+    'This is not a government website. SevaiReady is only a help website — to know in advance which documents you need and what the official charge is. To apply, go to the official government site or an e-Sevai centre. You cannot pay here, and we never ask for Aadhaar, PAN or OTP. Charges are shown with their source and checked date — please verify once before you go.',
+    'இது அரசு இணையதளம் அல்ல. SevaiReady ஒரு உதவி இணையதளம் மட்டுமே — என்ன ஆவணங்கள் வேண்டும், அதிகாரப்பூர்வ கட்டணம் எவ்வளவு என்பதை முன்கூட்டியே அறிய உதவுகிறது. விண்ணப்பிக்க அதிகாரப்பூர்வ அரசு தளத்துக்கு அல்லது e-Sevai மையத்துக்குச் செல்லுங்கள். இங்கே பணம் செலுத்த முடியாது; ஆதார், PAN அல்லது OTP நாங்கள் கேட்க மாட்டோம். கட்டணங்கள் ஆதாரத்துடனும் சரிபார்த்த நாளுடனும் கொடுக்கப்பட்டுள்ளன — செல்வதற்கு முன் ஒருமுறை சரிபார்த்துக் கொள்ளுங்கள்.'],
+  disclaimerShort:['This is not a government website','இது அரசு இணையதளம் அல்ல'],
+  secretWarning:['Do not type Aadhaar, PAN or OTP numbers here.','ஆதார், PAN அல்லது OTP எண்களை இங்கே எழுதாதீர்கள்.'],
+  weNeverAsk:['We never ask for Aadhaar, PAN or OTP here.','ஆதார், PAN அல்லது OTP இங்கே நாங்கள் கேட்க மாட்டோம்.'],
+  loginReason:['Log in first to save or track. It is free.','சேமிக்க அல்லது கண்காணிக்க முதலில் உள்நுழையுங்கள். இது இலவசம்.'],
+  email:['Email','மின்னஞ்சல்'],
+  password:['Password','கடவுச்சொல்'],
+  yourName:['Your name','உங்கள் பெயர்'],
+  showPw:['Show','காட்டுங்கள்'],
+  hidePw:['Hide','மறைத்து வையுங்கள்'],
+  pwRule:['At least 8 characters, and one number.','குறைந்தது 8 எழுத்துகள், ஒரு எண்ணும் வேண்டும்.'],
+  noAccount:['No account?','கணக்கு இல்லையா?'],
+  haveAccount:['Already have an account?','ஏற்கனவே கணக்கு உள்ளதா?'],
+  required:['This is required.','இது கண்டிப்பாக வேண்டும்.'],
+  wrongPw:['The password is not correct. Please try again.','கடவுச்சொல் சரியாக இல்லை. மீண்டும் முயற்சி செய்யுங்கள்.'],
+  emailInvalid:['Please type a correct email.','சரியான மின்னஞ்சலை எழுதுங்கள்.'],
+  pwShort:['The password needs at least 8 characters and one number.','கடவுச்சொல்லில் குறைந்தது 8 எழுத்துகளும் ஒரு எண்ணும் வேண்டும்.'],
+  fixErrors:['Please fix these:','இவற்றைச் சரிசெய்யுங்கள்:'],
+  welcome:['Hello','வணக்கம்'],
+  followupDueTitle:['Follow up today','இன்று கேளுங்கள்'],
+  followupToday:['ask today','இன்று கேட்க வேண்டும்'],
+  daysLate:['days late — follow up today','நாட்கள் தாமதம் — இன்று கேளுங்கள்'],
+  savedChecklists:['My saved checklists','என் சேமித்த பட்டியல்கள்'],
+  myTrackers:['My application trackers','என் விண்ணப்பக் கண்காணிப்புகள்'],
+  myReports:['My reports','என் அனுபவங்கள்'],
+  accountData:['Account / Data','கணக்கு / தகவல்'],
+  searchNewService:['Search a new service','புதிய சேவையைத் தேடுங்கள்'],
+  addTracker:['Add a tracker','கண்காணிப்பைச் சேருங்கள்'],
+  emptyDashboard:['Nothing here yet. Search a service and save its checklist.','இன்னும் இங்கே எதுவும் இல்லை. சேவையைத் தேடி அதன் பட்டியலைச் சேமியுங்கள்.'],
+  noSaved:['You have not saved anything yet.','இன்னும் எதையும் சேமிக்கவில்லை.'],
+  remove:['Remove','நீக்குங்கள்'],
+  deleteWord:['Delete','அழியுங்கள்'],
+  cancel:['Cancel','வேண்டாம்'],
+  yesRemove:['Yes, remove it','ஆம், நீக்குங்கள்'],
+  confirmRemoveChecklist:['Remove this saved checklist?','இந்தச் சேமித்த பட்டியலை நீக்கவா?'],
+  removed:['Removed.','நீக்கப்பட்டது.'],
+  editTitle:['Edit name','பெயரை மாற்றுங்கள்'],
+  checklistTitle:['Checklist name','பட்டியலின் பெயர்'],
+  savedOn:['Saved on','சேமித்த நாள்'],
+  trackerListEmpty:['No trackers. When you apply, add it here.','கண்காணிப்புகள் இல்லை. விண்ணப்பித்த பிறகு இங்கே சேருங்கள்.'],
+  filterDue:['Follow-up due','கேட்க வேண்டியது'],
+  filterDone:['Completed','முடிந்தது'],
+  appliedOn:['Applied on','விண்ணப்பித்த நாள்'],
+  nextFollowup:['Next follow-up date','அடுத்து கேட்க வேண்டிய நாள்'],
+  followupWord:['Follow-up','கேட்க வேண்டியது'],
+  statusWord:['Status','நிலை'],
+  titleWord:['Title','பெயர்'],
+  serviceWord:['Service','சேவை'],
+  selectService:['Select a service','சேவையைத் தேர்ந்தெடுங்கள்'],
+  noService:['No service / other','சேவை இல்லை / வேறு'],
+  officeName:['Centre / office name (optional)','மையம் / அலுவலகப் பெயர் (விருப்பம்)'],
+  district:['District','மாவட்டம்'],
+  referenceNo:['Receipt / application number (optional)','ரசீது / விண்ணப்ப எண் (விருப்பம்)'],
+  noteWord:['Note (optional)','குறிப்பு (விருப்பம்)'],
+  whereApplied:['Where did you apply?','எங்கே விண்ணப்பித்தீர்கள்?'],
+  whereOnline:['Online','இணையவழி'],
+  whereCentre:['e-Sevai centre','e-Sevai மையம்'],
+  whereOffice:['Office','அலுவலகம்'],
+  kindWord:['Kind','வகை'],
+  kindApplication:['Application','விண்ணப்பம்'],
+  kindComplaint:['Complaint','புகார்'],
+  saveTracker:['Save','சேமியுங்கள்'],
+  editWord:['Edit','மாற்றுங்கள்'],
+  changeStatus:['Change status','நிலையை மாற்றுங்கள்'],
+  history:['History','வரலாறு'],
+  noHistory:['No history yet.','இன்னும் வரலாறு இல்லை.'],
+  confirmDeleteTracker:['Delete this tracker?','இந்தக் கண்காணிப்பை அழிக்கவா?'],
+  deleted:['Deleted.','அழிக்கப்பட்டது.'],
+  updated:['Updated.','மாற்றப்பட்டது.'],
+  reportsExplainer:['These are people’s experiences. They cannot be verified — user-reported, unverified. Trust the official charge.','இவை மக்கள் தெரிவித்த அனுபவங்கள். இவற்றைச் சரிபார்க்க முடியாது — மக்கள் தெரிவித்தது, சரிபார்க்கப்படவில்லை. அதிகாரப்பூர்வ கட்டணத்தை நம்புங்கள்.'],
+  townSearch:['Search town / district','ஊர் / மாவட்டத்தைத் தேடுங்கள்'],
+  prevPage:['Previous','முந்தையது'],
+  nextPage:['Next','அடுத்தது'],
+  pageWord:['Page','பக்கம்'],
+  submitReportTitle:['Share your experience','உங்கள் அனுபவத்தைத் தெரிவியுங்கள்'],
+  officeLabel:['Town of the centre (town only)','மையம் உள்ள ஊர் (ஊர் மட்டும்)'],
+  experienceType:['What happened?','என்ன நடந்தது?'],
+  expExtra:['Extra money was asked','கூடுதல் பணம் கேட்டார்கள்'],
+  expExtraDoc:['Extra document was asked','கூடுதல் ஆவணம் கேட்டார்கள்'],
+  expDelay:['It took many days','பல நாட்கள் ஆனது'],
+  expGood:['It went smoothly','எளிதாக முடிந்தது'],
+  expOther:['Other','வேறு'],
+  daysTaken:['How many days did it take? (optional)','எத்தனை நாட்கள் ஆனது? (விருப்பம்)'],
+  summaryWord:['What happened? Tell a little','என்ன நடந்தது? சிறிது தெரிவியுங்கள்'],
+  summarySecret:['Do not type your name, phone, Aadhaar, PAN or OTP.','உங்கள் பெயர், தொலைபேசி எண், ஆதார், PAN அல்லது OTP எழுதாதீர்கள்.'],
+  beforeSubmit:['We check first. Only then everyone can see it.','முதலில் நாங்கள் சரிபார்க்கிறோம். அதன் பிறகே எல்லோரும் பார்க்க முடியும்.'],
+  submitReport:['Send report','அனுப்புங்கள்'],
+  reportSent:['Report sent. It will be published after checking.','அனுப்பப்பட்டது. சரிபார்த்த பிறகு வெளியிடப்படும்.'],
+  pendingWord:['We are checking','சரிபார்க்கிறோம்'],
+  publishedWord:['Published','வெளியிடப்பட்டது'],
+  rejectedWord:['Could not publish','வெளியிட முடியவில்லை'],
+  reasonWord:['Reason','காரணம்'],
+  confirmDeleteReport:['Delete this report?','இந்த அனுபவத்தை அழிக்கவா?'],
+  accountTitle:['My account','என் கணக்கு'],
+  languageWord:['Language / மொழி','Language / மொழி'],
+  changePassword:['Change password','கடவுச்சொல்லை மாற்றுங்கள்'],
+  currentPassword:['Current password','தற்போதைய கடவுச்சொல்'],
+  newPassword:['New password','புதிய கடவுச்சொல்'],
+  passwordChanged:['Password changed.','கடவுச்சொல் மாற்றப்பட்டது.'],
+  downloadData:['Download my data','என் தகவலைப் பதிவிறக்குங்கள்'],
+  downloadDataBody:['Saved checklists, trackers and reports come as one file.','சேமித்த பட்டியல்கள், கண்காணிப்புகள், அனுபவங்கள் எல்லாம் ஒரு கோப்பாக வரும்.'],
+  downloadBtn:['Download','பதிவிறக்குங்கள்'],
+  downloaded:['Downloaded.','பதிவிறக்கப்பட்டது.'],
+  dangerZone:['Danger zone','ஆபத்துப் பகுதி'],
+  deleteAccount:['Delete my account','என் கணக்கை அழியுங்கள்'],
+  deleteAccountBody:['If you delete your account, saved checklists and trackers are gone.','கணக்கை அழித்தால், சேமித்த பட்டியல்களும் கண்காணிப்புகளும் நீங்கிவிடும்.'],
+  deleteStep2:['To confirm, type your password.','உறுதி செய்ய, உங்கள் கடவுச்சொல்லை எழுதுங்கள்.'],
+  yesDeleteAccount:['Yes, delete it','ஆம், அழியுங்கள்'],
+  accountDeleted:['Account deleted.','கணக்கு அழிக்கப்பட்டது.'],
+  helpTitle:['Help / Helplines','உதவி / உதவி எண்கள்'],
+  helpExtraTitle:['If extra money is asked, what to do?','கூடுதல் பணம் கேட்டால் என்ன செய்ய வேண்டும்?'],
+  helpExtra1:['Ask for a receipt.','ரசீதைக் கேளுங்கள்.'],
+  helpExtra2:['Show the official charge.','அதிகாரப்பூர்வ கட்டணத்தைக் காட்டுங்கள்.'],
+  helpExtra3:['Try another centre.','வேறு மையத்தில் பாருங்கள்.'],
+  helpExtra4:['Write in the complaint register at the centre.','மையத்தில் உள்ள புகார்ப் பதிவேட்டில் எழுதுங்கள்.'],
+  helpRejectTitle:['If a document is rejected, what to do?','ஆவணம் நிராகரிக்கப்பட்டால் என்ன செய்ய வேண்டும்?'],
+  helpRejectBody:['Ask why, and get it in writing. Check that the name spelling is the same on every document. Fix it and go again.','ஏன் நிராகரித்தார்கள் என்று கேட்டு எழுதி வாங்குங்கள். பெயரின் எழுத்து எல்லா ஆவணங்களிலும் ஒரே மாதிரி உள்ளதா என்று பாருங்கள். சரிசெய்து மீண்டும் செல்லுங்கள்.'],
+  helplinesTitle:['Helpline numbers','உதவி எண்கள்'],
+  helplinesEmpty:['We are checking helpline numbers before adding them. Until then, write in the complaint register at the centre.','உதவி எண்களைச் சரிபார்த்த பிறகே சேர்க்கிறோம். அதுவரை மையத்தில் உள்ள புகார்ப் பதிவேட்டில் எழுதுங்கள்.'],
+  aboutTitle:['About SevaiReady','SevaiReady பற்றி'],
+  aboutBody:['SevaiReady by CodeQor — a website to get ready before going to the centre. You cannot apply or pay here.','SevaiReady — CodeQor உருவாக்கியது. மையத்துக்குச் செல்வதற்கு முன் தயாராக உதவும் இணையதளம். இங்கே விண்ணப்பிக்கவோ பணம் செலுத்தவோ முடியாது.'],
+  notFound:['This page does not exist.','இந்தப் பக்கம் இல்லை.'],
+  adminTitle:['Admin','நிர்வாகம்'],
+  adminQueue:['Moderation queue','சரிபார்ப்புப் பட்டியல்'],
+  adminServices:['Services','சேவைகள்'],
+  adminUsers:['Users','பயனர்கள்'],
+  adminStats:['Counts','எண்ணிக்கை'],
+  approve:['Approve','ஒப்புதல் அளியுங்கள்'],
+  reject:['Reject','நிராகரியுங்கள்'],
+  rejectReason:['Reject reason (the user will see it)','நிராகரிப்பதற்கான காரணம் (பயனர் பார்ப்பார்)'],
+  rejectConfirm:['Confirm reject','நிராகரிப்பை உறுதி செய்யுங்கள்'],
+  queueEmpty:['The queue is empty. Everything is checked.','சரிபார்ப்புப் பட்டியல் காலியாக உள்ளது. எல்லாம் சரிபார்க்கப்பட்டது.'],
+  statusFilter:['Status','நிலை'],
+  feeTextEn:['Official charge — English','அதிகாரப்பூர்வ கட்டணம் — ஆங்கிலம்'],
+  feeTextTa:['Official charge — Tamil','அதிகாரப்பூர்வ கட்டணம் — தமிழ்'],
+  daysTextEn:['How many days — English','எத்தனை நாட்கள் — ஆங்கிலம்'],
+  daysTextTa:['How many days — Tamil','எத்தனை நாட்கள் — தமிழ்'],
+  sourceName:['Source name','ஆதாரத்தின் பெயர்'],
+  sourceUrl:['Source link','ஆதார இணைப்பு'],
+  officialUrl:['Official link','அதிகாரப்பூர்வ இணைப்பு'],
+  verifiedDate:['Verified date','சரிபார்த்த நாள்'],
+  activeWord:['Show (active)','காட்டுங்கள் (செயலில் உள்ளது)'],
+  inactiveWord:['Hidden (inactive)','மறைக்கப்பட்டது (செயலில் இல்லை)'],
+  staleWord:['Please check — old details','சரிபாருங்கள் — பழைய தகவல்'],
+  roleWord:['Role','பொறுப்பு'],
+  roleAdmin:['Admin','நிர்வாகி'],
+  roleUser:['User','பயனர்'],
+  joinedWord:['Joined','சேர்ந்த நாள்'],
+  searchUsers:['Search users','பயனர்களைத் தேடுங்கள்'],
+  searchServices:['Search services','சேவைகளைத் தேடுங்கள்'],
+  closeWord:['Close','மூடுங்கள்'],
+  printedOn:['Printed','அச்சிட்ட நாள்'],
+  sessionExpired:['Please log in again.','மீண்டும் உள்நுழையுங்கள்.'],
+  langChanged:['Language changed','மொழி மாற்றப்பட்டது'],
+  wakeHint:['The first open, or opening after sleep, may take a little time. Please wait.','முதல் முறை திறக்கும்போதும், உறங்கிய பிறகு திறக்கும்போதும் சிறிது நேரம் ஆகலாம். காத்திருங்கள்.'],
+  offlineNow:['No internet. Saved guides may open; saving or sending needs internet.','இணையம் இல்லை. சேமித்த வழிகாட்டிகள் திறக்கலாம்; சேமிக்க அல்லது அனுப்ப இணையம் வேண்டும்.'],
+  trustNoGov:['Not a government website','அரசு இணையதளம் அல்ல'],
+  trustNoPay:['No payment here','இங்கே பணம் செலுத்த முடியாது'],
+  trustNoSecret:['We never ask for Aadhaar or OTP','ஆதார் அல்லது OTP நாங்கள் கேட்க மாட்டோம்'],
+  trustGuest:['No login needed to browse','பார்க்க உள்நுழைவு தேவையில்லை'],
+  privacyWord:['Privacy','தனியுரிமை'],
+  termsWord:['Terms / Disclaimer','விதிகள் / பொறுப்பு மறுப்பு'],
+  aboutWord:['About','பற்றி'],
+  feedbackWord:['Feedback / Correction','கருத்து / திருத்தம்'],
+  correctionBtn:['Tell us if this information is wrong','இந்தத் தகவல் தவறாக இருந்தால் தெரிவியுங்கள்'],
+  feedbackTitle:['Send feedback / correction','கருத்து / திருத்தத்தை அனுப்புங்கள்'],
+  feedbackIntro:['Wrong charge, wrong document, or a problem with the app — tell us here. No login is needed. This is not published.','தவறான கட்டணம், தவறான ஆவணம் அல்லது செயலியில் பிரச்சினை — இங்கே தெரிவியுங்கள். உள்நுழைவு தேவையில்லை. இது வெளியிடப்படாது.'],
+  feedbackKind:['What is it about?','எதைப் பற்றியது?'],
+  kindCorrection:['Wrong information / correction','தவறான தகவல் / திருத்தம்'],
+  kindApp:['App problem','செயலிப் பிரச்சினை'],
+  kindReport:['Problem with a report','அனுபவப் பதிவில் பிரச்சினை'],
+  kindOther:['Other','வேறு'],
+  feedbackMessage:['What is wrong / what do you need?','என்ன தவறு / என்ன வேண்டும்?'],
+  feedbackEmail:['Email for a reply (optional)','பதிலுக்கான மின்னஞ்சல் (விருப்பம்)'],
+  feedbackSend:['Send','அனுப்புங்கள்'],
+  feedbackSent:['Feedback sent. Thank you! We will check and fix it.','கருத்து அனுப்பப்பட்டது. நன்றி! சரிபார்த்துச் சரிசெய்வோம்.'],
+  centreTitle:['Find a nearby e-Sevai centre','அருகில் உள்ள e-Sevai மையத்தைக் கண்டறியுங்கள்'],
+  centreBody:['Type your town or area. We will show centres on Google Maps.','உங்கள் ஊரையோ பகுதியையோ எழுதுங்கள். Google Maps-இல் மையங்களைக் காட்டுவோம்.'],
+  centreArea:['Town / area / district','ஊர் / பகுதி / மாவட்டம்'],
+  centreBtn:['See on Maps','Maps-இல் பாருங்கள்'],
+  centreNote:['The list comes from Google Maps. Check that the centre is open before you go.','பட்டியல் Google Maps-இலிருந்து வருகிறது. செல்வதற்கு முன் மையம் திறந்துள்ளதா என்று பாருங்கள்.'],
+  centreEmpty:['Please type your town or area.','உங்கள் ஊரையோ பகுதியையோ எழுதுங்கள்.'],
+  copyLink:['Copy link','இணைப்பை நகலெடுங்கள்'],
+  linkCopied:['Link copied','இணைப்பு நகலெடுக்கப்பட்டது'],
+  feeMayChange:['Charges can change — check once on the official site before you go.','கட்டணங்கள் மாறலாம் — செல்வதற்கு முன் அதிகாரப்பூர்வ தளத்தில் ஒருமுறை பாருங்கள்.'],
+  installTitle:['Keep it like an app on your phone','உங்கள் தொலைபேசியில் செயலியைப் போல வைத்துக் கொள்ளுங்கள்'],
+  installBody:['Install it to open from your home screen. Guides you opened once can open without internet.','நிறுவினால் முகப்புத் திரையிலிருந்து திறக்கலாம். ஒருமுறை பார்த்த வழிகாட்டிகள் இணையம் இல்லாமலும் திறக்கும்.'],
+  installBtn:['Install','நிறுவுங்கள்'],
+  installSteps:['Open the browser menu (⋮) and choose the option to add this page to your home screen or install the app.','உலாவிப் பட்டியை (⋮) திறந்து, இந்தப் பக்கத்தை முகப்புத் திரையில் சேர்க்கும் அல்லது செயலியை நிறுவும் தேர்வைத் தேர்ந்தெடுங்கள்.'],
+  nextStep:['What to do next','அடுத்து என்ன செய்ய வேண்டும்'],
+  nextOverdue:['The follow-up date has passed. Go to the office or call, with your receipt or reference number.','கேட்க வேண்டிய நாள் கடந்துவிட்டது. ரசீது அல்லது குறிப்பு எண்ணுடன் அலுவலகத்துக்குச் செல்லுங்கள் அல்லது அழையுங்கள்.'],
+  nextToday:['The follow-up is today. Take your receipt and go.','இன்றுதான் கேட்க வேண்டிய நாள். ரசீதை எடுத்துச் செல்லுங்கள்.'],
+  nextNeedDoc:['Take the document they asked for to the office. Then update the status here.','கேட்ட ஆவணத்தை அலுவலகத்துக்கு எடுத்துச் செல்லுங்கள். பிறகு இங்கே நிலையை மாற்றுங்கள்.'],
+  nextDone:['This is done. Keep the receipt safe.','இது முடிந்தது. ரசீதைப் பத்திரமாக வைத்துக் கொள்ளுங்கள்.'],
+  nextWaiting:['Please wait. On the follow-up date, take your receipt and go.','காத்திருங்கள். கேட்க வேண்டிய நாளில் ரசீதை எடுத்துச் செல்லுங்கள்.'],
+  officeMaps:['See the office on Maps','அலுவலகத்தை Maps-இல் பாருங்கள்'],
+  adminFeedback:['Feedback','கருத்துகள்'],
+  fbNew:['New','புதியது'],
+  fbRead:['Read','படிக்கப்பட்டது'],
+  fbResolved:['Resolved','சரிசெய்யப்பட்டது'],
+  fbEmpty:['No feedback.','கருத்துகள் இல்லை.'],
+  statUsers:['Users','பயனர்கள்'],
+  statServices:['Services','சேவைகள்'],
+  statActiveServices:['Active services','செயலில் உள்ள சேவைகள்'],
+  statInactiveServices:['Hidden services','மறைக்கப்பட்ட சேவைகள்'],
+  statCategories:['Categories','பிரிவுகள்'],
+  statChecklists:['Saved checklists','சேமித்த பட்டியல்கள்'],
+  statTrackers:['Trackers','கண்காணிப்புகள்'],
+  statReports:['Reports','அனுபவங்கள்'],
+  statPendingReports:['Reports to check','சரிபார்க்க வேண்டிய அனுபவங்கள்'],
+  statApprovedReports:['Published reports','வெளியான அனுபவங்கள்'],
+  statRejectedReports:['Rejected reports','நிராகரிக்கப்பட்ட அனுபவங்கள்'],
+  statFeedback:['Feedback','கருத்துகள்'],
+  statFeedbackNew:['New feedback','புதிய கருத்துகள்'],
+  errValidation:['Please check what you typed and try again.','நீங்கள் எழுதியதைச் சரிபார்த்து மீண்டும் முயற்சி செய்யுங்கள்.'],
+  errLoginRequired:['Please log in first.','முதலில் உள்நுழையுங்கள்.'],
+  errAdminOnly:['Only an admin can do this.','நிர்வாகி மட்டுமே இதைச் செய்ய முடியும்.'],
+  errRateLimited:['Too many tries. Please wait one minute.','மிக அதிகமான முயற்சிகள். ஒரு நிமிடம் காத்திருங்கள்.'],
+  errEmailTaken:['This email is already registered. Please log in.','இந்த மின்னஞ்சல் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது. உள்நுழையுங்கள்.'],
+  errBadCredentials:['Email or password is wrong. Please check and try again.','மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு. சரிபார்த்து மீண்டும் முயற்சி செய்யுங்கள்.'],
+  errWrongPassword:['The password is wrong.','கடவுச்சொல் தவறு.'],
+  errSecretWarning:['Do not type an Aadhaar, PAN or OTP number here. Remove that number and save again.','ஆதார், PAN அல்லது OTP எண்ணை இங்கே எழுதாதீர்கள். அந்த எண்ணை நீக்கிவிட்டு மீண்டும் சேமியுங்கள்.'],
+  errNotFound:['This was not found.','இது கிடைக்கவில்லை.'],
+  errFeeSource:['If you change the charge, the charge source link is required.','கட்டணத்தை மாற்றினால், கட்டண ஆதார இணைப்பு கண்டிப்பாக வேண்டும்.'],
+  errServer:['There is a server problem. Please wait a little and try again.','சேவையகத்தில் பிரச்சினை உள்ளது. சிறிது காத்திருந்து மீண்டும் முயற்சி செய்யுங்கள்.']
 };
 var STATUS = {
-  applied:['விண்ணப்பிச்சாச்சு','Applied','Applied'],
-  in_process:['நடந்துட்டு இருக்கு','In process','In process'],
-  need_document:['ஆவணம் கேட்டாங்க','Document kettaanga','More document asked'],
-  approved:['தயார் / ஒப்புதல்','Ready / Approved','Ready / Approved'],
-  rejected:['நிராகரிச்சாச்சு','Rejected','Rejected'],
-  completed:['முடிஞ்சிடுச்சு','Mudinjidhu','Completed'],
-  pending:['சரிபார்க்கிறோம்','Check pandrom','We are checking']
+  applied:['Applied','விண்ணப்பிக்கப்பட்டது'],
+  in_process:['In process','நடந்து கொண்டிருக்கிறது'],
+  need_document:['More document asked','கூடுதல் ஆவணம் கேட்டார்கள்'],
+  approved:['Ready / Approved','தயார் / ஒப்புதல்'],
+  rejected:['Rejected','நிராகரிக்கப்பட்டது'],
+  completed:['Completed','முடிந்தது'],
+  pending:['We are checking','சரிபார்க்கிறோம்']
 };
 var STATUS_CLASS = {applied:'badge-info',in_process:'badge-warning',need_document:'badge-danger',approved:'badge-success',rejected:'badge-danger',completed:'badge-primary',pending:'badge-warning'};
-var LANGS = ['ta','tanglish','en'];
-var state = { lang:'tanglish', user:null, route:{name:'home',params:{},query:{}}, categories:[], servicesCache:null };
-function langIdx(){ return state.lang==='ta'?0:(state.lang==='en'?2:1); }
+var LANGS = ['en','ta'];
+var state = { lang:'en', user:null, route:{name:'home',params:{},query:{}}, categories:[], servicesCache:null };
+function langIdx(){ return state.lang==='ta'?1:0; }
+// Legacy preference from before the English/Tamil-only update: those
+// users were reading Roman script, so it migrates to English.
+function normalizeLang(value){ return value==='ta'?'ta':'en'; }
 function t(key){ var v=STR[key]; return v?v[langIdx()]:key; }
 function statusLabel(s){ var v=STATUS[s]; return v?v[langIdx()]:String(s||''); }
 function pick(obj, base){
   if(!obj) return '';
-  if(state.lang==='ta') return obj[base+'_ta']||obj[base+'_en']||obj[base+'_tanglish']||'';
-  if(state.lang==='en') return obj[base+'_en']||obj[base+'_tanglish']||obj[base+'_ta']||'';
-  return obj[base+'_tanglish']||obj[base+'_en']||obj[base+'_ta']||'';
-}
-function pickBody(obj, base){
-  if(!obj) return '';
   if(state.lang==='ta') return obj[base+'_ta']||obj[base+'_en']||'';
-  return obj[base+'_en']||obj[base+'_tanglish']||obj[base+'_ta']||'';
+  return obj[base+'_en']||obj[base+'_ta']||'';
 }
+function pickBody(obj, base){ return pick(obj, base); }
+// The other language's name, shown small under the main name.
 function subNames(obj, base){
-  var parts=[];
+  if(!obj) return '';
   var main=pick(obj,base);
-  ['ta','tanglish','en'].forEach(function(l){
-    var v=obj[base+'_'+l];
-    if(v && v!==main && parts.indexOf(v)===-1) parts.push(v);
-  });
-  return parts.join(' · ');
+  var other=state.lang==='ta'?obj[base+'_en']:obj[base+'_ta'];
+  return other && other!==main ? other : '';
 }
+// Charge/days/source text in the selected language.
+function feeText(service){ return pick(service,'fee_text')||service.fee_text||''; }
+function daysText(service){ return pick(service,'days_text')||service.days_text||''; }
+function sourceNote(service){ return pick(service,'source_note')||service.source_note||''; }
 
 /* ---------- icons (inline SVG line icons) ---------- */
 var ICONS = {
@@ -382,13 +420,13 @@ function icon(name, small){
 }
 function categoryIcon(cat){
   var s=((cat&&cat.icon)||'')+' '+((cat&&cat.id)||'');
-  if(/farm|agri|vivas|leaf|wheat/i.test(s)) return 'leaf';
+  if(/farm|agri|leaf|wheat/i.test(s)) return 'leaf';
   if(/student|educ|book|school/i.test(s)) return 'book';
-  if(/job|velai|work|brief/i.test(s)) return 'briefcase';
+  if(/job|work|brief/i.test(s)) return 'briefcase';
   if(/health|medic|heart/i.test(s)) return 'heart';
   if(/id|card|aadhaar/i.test(s)) return 'card';
-  if(/family|kudumb|people|women|child/i.test(s)) return 'people';
-  if(/land|veedu|home|house|property/i.test(s)) return 'home';
+  if(/family|people|women|child/i.test(s)) return 'people';
+  if(/land|home|house|property/i.test(s)) return 'home';
   return 'doc';
 }
 
@@ -522,16 +560,18 @@ function confirmDialog(title, bodyText, confirmLabel, onConfirm){
 }
 
 /* ---------- formatting ---------- */
-var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONTHS_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONTHS_TA=['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
 function fmtDate(value){
   if(!value) return '';
+  var months=state.lang==='ta'?MONTHS_TA:MONTHS_EN;
   var d=new Date(value);
   if(isNaN(d.getTime())){
     var m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if(m) return Number(m[3])+' '+MONTHS[Number(m[2])-1]+' '+m[1];
+    if(m) return Number(m[3])+' '+months[Number(m[2])-1]+' '+m[1];
     return String(value);
   }
-  return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+  return d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
 }
 function todayStr(){
   var d=new Date();
@@ -544,6 +584,21 @@ function daysBetween(fromStr, toStr){
 }
 function esc(v){ return v===null||v===undefined?'':String(v); }
 
+var ERROR_KEYS={
+  validation:'errValidation', bad_json:'errValidation', bad_link:'errValidation',
+  bad_content_type:'errValidation', too_large:'errValidation',
+  language_invalid:'errValidation', nothing_to_change:'errValidation',
+  password_weak:'pwShort', password_required:'required',
+  email_invalid:'emailInvalid', email_taken:'errEmailTaken',
+  bad_credentials:'errBadCredentials', wrong_password:'errWrongPassword',
+  login_required:'errLoginRequired', admin_only:'errAdminOnly',
+  rate_limited:'errRateLimited', cross_origin:'errValidation',
+  secret_warning:'errSecretWarning', fee_source_required:'errFeeSource',
+  not_found_page:'notFound', not_found_service:'errNotFound',
+  not_found_checklist:'errNotFound', not_found_tracker:'errNotFound',
+  not_found_report:'errNotFound', not_found_feedback:'errNotFound',
+  server_error:'errServer'
+};
 /* ---------- API ---------- */
 function api(path, options){
   options=options||{};
@@ -557,8 +612,11 @@ function api(path, options){
       var data=null;
       if(text){ try{ data=JSON.parse(text); }catch(e){ data=null; } }
       if(!res.ok){
-        var err=new Error((data&&data.error)?data.error:('HTTP '+res.status));
-        err.status=res.status; err.data=data;
+        // Show the message in the selected language, by stable code.
+        var code=data&&data.code;
+        var key=ERROR_KEYS[code];
+        var err=new Error(key?t(key):t('loadError'));
+        err.status=res.status; err.data=data; err.code=code;
         throw err;
       }
       return data||{};
@@ -583,15 +641,19 @@ function setBusy(button, busy, busyLabel){
 function initLang(){
   var saved=null;
   try{ saved=localStorage.getItem('sevaiready_lang'); }catch(e){}
-  if(LANGS.indexOf(saved)>=0) state.lang=saved;
+  if(saved==='en'||saved==='ta') state.lang=saved;
+  else if(saved) state.lang=normalizeLang(saved); // legacy value -> English
   else if((navigator.language||'').toLowerCase().indexOf('ta')===0) state.lang='ta';
-  else state.lang='tanglish';
+  else state.lang='en';
+  try{ localStorage.setItem('sevaiready_lang',state.lang); }catch(e){}
   applyHtmlLang();
 }
 function applyHtmlLang(){
-  document.documentElement.lang = state.lang==='ta'?'ta':(state.lang==='en'?'en':'ta-Latn');
+  document.documentElement.lang = state.lang==='ta'?'ta':'en';
   var skip=document.getElementById('skip-link');
-  if(skip) skip.textContent=t('skip')+' / Skip to main content';
+  if(skip) skip.textContent=t('skip');
+  var meta=document.querySelector('meta[name="description"]');
+  if(meta) meta.setAttribute('content',t('metaDescription'));
 }
 function captureFormState(){
   var data={scroll:window.scrollY, fields:{}};
@@ -617,7 +679,8 @@ function restoreFormState(data){
   window.scrollTo(0,data.scroll||0);
 }
 function setLang(lang, fromAccount){
-  if(LANGS.indexOf(lang)<0 || lang===state.lang && !fromAccount){ if(LANGS.indexOf(lang)>=0){state.lang=lang;applyHtmlLang();} }
+  lang=normalizeLang(lang);
+  if(lang===state.lang && !fromAccount){ applyHtmlLang(); }
   var formState=captureFormState();
   state.lang=lang;
   try{ localStorage.setItem('sevaiready_lang',lang); }catch(e){}
@@ -636,7 +699,7 @@ function langToggle(){
   wrap.appendChild(el('span','lang-label',t('languageWord')));
   var group=el('div','lang-toggle');
   group.setAttribute('role','group'); group.setAttribute('aria-label',t('languageWord'));
-  [['ta','தமிழ்'],['tanglish','Tanglish'],['en','English']].forEach(function(pair){
+  [['en','English'],['ta','தமிழ்']].forEach(function(pair){
     var b=el('button','lang-btn');
     b.type='button';
     b.setAttribute('aria-pressed', state.lang===pair[0]?'true':'false');
@@ -665,10 +728,10 @@ function renderChrome(){
   var inner=el('div','header-inner');
   var logo=el('a','logo'); logo.href='#/';
   logo.appendChild(el('span','logo-name','SevaiReady'));
-  logo.appendChild(el('span','logo-by','by CodeQor'));
+  logo.appendChild(el('span','logo-by',t('byCodeQor')));
   inner.appendChild(logo);
   var nav=el('nav','top-nav');
-  nav.setAttribute('aria-label','Main');
+  nav.setAttribute('aria-label',t('mainNav'));
   var section=currentSection();
   [['home','#/','home',t('home')],['services','#/services','search',t('allServices')],['reports','#/reports','chat',t('reports')],['help','#/help','help',t('help')]].forEach(function(item){
     var a=el('a'); a.href=item[1];
@@ -693,9 +756,9 @@ function renderChrome(){
   var footer=document.getElementById('app-footer');
   footer.textContent='';
   var finner=el('div','footer-inner');
-  finner.appendChild(el('p',null,t('disclaimerShort')+' · SevaiReady by CodeQor'));
+  finner.appendChild(el('p',null,t('disclaimerShort')+' · '+t('brandLine')));
   var flinks=el('div','footer-links');
-  flinks.appendChild(linkBtn(t('help')+' / Helplines','help','btn btn-secondary','#/help'));
+  flinks.appendChild(linkBtn(t('helpTitle'),'help','btn btn-secondary','#/help'));
   flinks.appendChild(linkBtn(t('allServices'),'list','btn btn-secondary','#/services'));
   flinks.appendChild(linkBtn(t('reports'),'chat','btn btn-secondary','#/reports'));
   flinks.appendChild(linkBtn(t('privacyWord'),'shield','btn btn-secondary','#/privacy'));
@@ -874,7 +937,8 @@ function serviceCard(service){
   var meta=el('div','meta-row');
   var docs=el('span'); add(docs, icon('list',true), el('span',null,(service.documents_count!==undefined?service.documents_count:'')+' '+t('papersNeeded')));
   meta.appendChild(docs);
-  var fee=el('span'); add(fee, icon('money',true), el('span',null,service.fee_text?(service.fee_text.length>70?service.fee_text.slice(0,70)+'…':service.fee_text):t('chargeAsk')));
+  var feeVal=feeText(service);
+  var fee=el('span'); add(fee, icon('money',true), el('span',null,feeVal?(feeVal.length>70?feeVal.slice(0,70)+'…':feeVal):t('chargeAsk')));
   meta.appendChild(fee);
   if(service.category){
     var cat=el('span'); add(cat, icon('pin',true), el('span',null,categoryLabel(service.category)));
@@ -991,53 +1055,43 @@ function copyTextWithFallback(text, doneMessage){
 /* ---------- trust pages: privacy / terms / about ---------- */
 var LEGAL = {
   privacy:{title:'privacyWord',sections:[
-    [['என்ன சேமிக்கிறோம்?','Enna save pandrom?','What we store'],
-     ['Login இல்லாம guide பாக்கலாம். Account உருவாக்கினா பேர், email, மொழி, நீங்க சேமிக்கிற checklist, tracker, report, feedback சேமிக்கும். Password அப்படியே சேமிக்க மாட்டோம் — பாதுகாப்பான hash மட்டும்.',
-      'Login illama guide paakalam. Account create panna peru, email, mozhi, neenga save pandra checklist, tracker, report, feedback save aagum. Password appadiye save panna maattom — safe hash mattum.',
-      'You can browse guides without logging in. If you create an account we store your name, email, language, and the checklists, trackers, reports and feedback you save. Passwords are never stored as typed — only a secure hash.']],
-    [['என்ன கேக்கவே மாட்டோம்','Enna ketkave maattom','What we never ask'],
-     ['Aadhaar, PAN, OTP, bank, card — இங்க கேக்க மாட்டோம், விண்ணப்பம் அனுப்ப மாட்டோம், பணம் வாங்க மாட்டோம். Report/feedback-ல தப்பா எழுதின phone/email/Aadhaar மாதிரி number-அ சேமிக்கிறதுக்கு முன்னாடி நீக்கிடுவோம்.',
-      'Aadhaar, PAN, OTP, bank, card — inga ketka maattom, application anuppa maattom, panam vaanga maattom. Report/feedback-la thappa type panna phone/email/Aadhaar maadhiri number-a save pandradhukku munnaadi remove panniduvom.',
-      'We never ask for Aadhaar, PAN, OTP, bank or card details, never submit applications, and never take payment. Phone/email/Aadhaar-like numbers typed into a report or feedback are removed before storage.']],
-    [['உங்க data, உங்க கைல','Unga data, unga kaila','Your data, your control'],
-     ['Account page-ல உங்க data-வ download பண்ணலாம், account-அ delete பண்ணலாம். Delete பண்ணா checklist/tracker போயிடும்; publish ஆன report பேர் இல்லாம இருக்கும்; feedback பேர்/email இல்லாம இருக்கும். Login cookie மட்டும் use பண்றோம் — ads/tracking விக்க மாட்டோம்.',
-      'Account page-la unga data-va download pannalam, account-a delete pannalam. Delete panna checklist/tracker poyidum; publish aana report peru illama irukkum; feedback peru/email illama irukkum. Login cookie mattum use pandrom — ads/tracking vikka maattom.',
-      'From the Account page you can download your data and delete your account. Deleting removes checklists/trackers; published reports stay without your name; feedback stays without name/email. We use only a login cookie — no ads, no selling tracking data.']],
-    [['Phone-ல சேமிக்கிறது','Phone-la save aaguradhu','Saved on your phone'],
-     ['மொழி, tick பண்ண papers, பாத்த guide — உங்க phone-லயே இருக்கும், internet இல்லாம guide திறக்க. Account data phone-ல cache பண்ண மாட்டோம்.',
-      'Mozhi, tick panna papers, paatha guide — unga phone-laye irukkum, internet illama guide open aaga. Account data phone-la cache panna maattom.',
-      'Language, ticked papers and guides you opened stay on your phone so guides open offline. Account data is never cached on the phone.']]
+    [['What we store','நாங்கள் என்ன சேமிக்கிறோம்?'],
+     ['You can browse guides without logging in. If you create an account, we store your name, email, language, and the checklists, trackers, reports and feedback you save. Passwords are never stored as typed — only a secure hash.',
+      'உள்நுழையாமல் வழிகாட்டிகளைப் பார்க்கலாம். கணக்கை உருவாக்கினால், உங்கள் பெயர், மின்னஞ்சல், மொழி, நீங்கள் சேமிக்கும் பட்டியல்கள், கண்காணிப்புகள், அனுபவங்கள், கருத்துகள் ஆகியவற்றைச் சேமிக்கிறோம். கடவுச்சொற்கள் எழுதியபடியே சேமிக்கப்படுவதில்லை — பாதுகாப்பான சுருக்கம் மட்டுமே சேமிக்கப்படுகிறது.']],
+    [['What we never ask','நாங்கள் எதைக் கேட்கவே மாட்டோம்'],
+     ['We never ask for Aadhaar, PAN, OTP, bank or card details, never submit applications, and never take payment. Phone, email or Aadhaar-like numbers typed into a report or feedback are removed before storage.',
+      'ஆதார், PAN, OTP, வங்கி அல்லது அட்டை விவரங்களை நாங்கள் கேட்க மாட்டோம்; விண்ணப்பங்களை அனுப்ப மாட்டோம்; பணம் வாங்க மாட்டோம். அனுபவப் பதிவிலோ கருத்திலோ தவறாக எழுதப்பட்ட தொலைபேசி, மின்னஞ்சல் அல்லது ஆதார் போன்ற எண்கள் சேமிக்கப்படுவதற்கு முன் நீக்கப்படும்.']],
+    [['Your data, your control','உங்கள் தகவல், உங்கள் கட்டுப்பாட்டில்'],
+     ['From the Account page you can download your data and delete your account. Deleting removes checklists and trackers; published reports stay without your name; feedback stays without name or email. We use only a login cookie — no advertisements, and we do not sell tracking data.',
+      'கணக்குப் பக்கத்திலிருந்து உங்கள் தகவலைப் பதிவிறக்கலாம், கணக்கை அழிக்கலாம். அழித்தால் பட்டியல்களும் கண்காணிப்புகளும் நீங்கும்; வெளியான அனுபவங்கள் பெயர் இல்லாமல் இருக்கும்; கருத்துகள் பெயரும் மின்னஞ்சலும் இல்லாமல் இருக்கும். உள்நுழைவுக்கான ஒரு குக்கீ மட்டுமே பயன்படுத்துகிறோம் — விளம்பரங்கள் இல்லை, கண்காணிப்புத் தகவலை விற்க மாட்டோம்.']],
+    [['Saved on your phone','உங்கள் தொலைபேசியில் சேமிக்கப்படுவது'],
+     ['Language, ticked documents and guides you opened stay on your phone so guides open offline. Account data is never cached on the phone.',
+      'மொழி, குறியிட்ட ஆவணங்கள், நீங்கள் பார்த்த வழிகாட்டிகள் ஆகியவை உங்கள் தொலைபேசியிலேயே இருக்கும்; அதனால் வழிகாட்டிகள் இணையம் இல்லாமலும் திறக்கும். கணக்குத் தகவல் தொலைபேசியில் சேமிக்கப்படுவதில்லை.']]
   ]},
   terms:{title:'termsWord',sections:[
-    [['இது அரசு வலைதளம் இல்ல','Idhu government website illa','This is not a government website'],
-     ['SevaiReady by CodeQor ஒரு உதவி guide மட்டும். விண்ணப்பிக்க official government site இல்ல e-Sevai centre-க்கு தான் போகணும். இங்க பணம் கட்ட முடியாது.',
-      'SevaiReady by CodeQor oru udhavi guide mattum. Apply panna official government site illa e-Sevai centre-ku dhaan poganum. Inga panam katta mudiyadhu.',
-      'SevaiReady by CodeQor is only a help guide. To apply, go to the official government site or an e-Sevai centre. You cannot pay here.']],
-    [['கட்டணம் மாறலாம்','Charge maaralam','Charges can change'],
-     ['ஒவ்வொரு கட்டணத்துக்கும் source link-உம் சரிபார்த்த நாளும் காட்டுவோம். ஆனா கட்டணம்/ஆவணம் மாறலாம் — போறதுக்கு முன்னாடி official site-ல ஒரு தடவ பாருங்க, ரசீது கண்டிப்பா வாங்குங்க. தப்பு தெரிஞ்சா feedback-ல சொல்லுங்க, சரி பண்ணுவோம்.',
-      'Ovvoru charge-kum source link-um checked date-um kaattuvom. Aana charge/paper maaralam — pogum munnaadi official site-la oru time paarunga, receipt kandippa vaangunga. Thappu therinja feedback-la sollunga, sari pannuvom.',
-      'Every charge shows its source link and checked date. But charges/documents can change — check once on the official site before you go, and always take a receipt. If you spot a mistake, tell us via feedback and we will fix it.']],
-    [['மக்கள் அனுபவம்','Makkal experience','Community reports'],
-     ['Report எல்லாம் மக்கள் சொன்னது, சரிபார்க்கப்படாதது. Publish பண்றதுக்கு முன்னாடி check பண்ணுவோம், ஆனா அது ஒரு centre பத்தின ஆதாரம் இல்ல.',
-      'Report ellam makkal sonnadhu, check pannadhadhu. Publish pandradhukku munnaadi check pannuvom, aana adhu oru centre pathina proof illa.',
-      'Reports are what people told us, unverified. We check before publishing, but a report is not proof about any centre.']],
-    [['Centre list','Centre list','Centre list'],
-     ['பக்கத்துல centre தேடுறது Google Maps search-க்கு கூட்டிட்டு போகும். List எங்களோடது இல்ல; போறதுக்கு முன்னாடி centre திறந்திருக்கானு பாருங்க.',
-      'Pakkathula centre theduradhu Google Maps search-ku koottittu pogum. List engalodadhu illa; pogum munnaadi centre open-a nu paarunga.',
-      'Finding a nearby centre takes you to a Google Maps search. The list is not ours; check the centre is open before you go.']]
+    [['This is not a government website','இது அரசு இணையதளம் அல்ல'],
+     ['SevaiReady by CodeQor is only a help guide. To apply, go to the official government site or an e-Sevai centre. You cannot pay here.',
+      'SevaiReady — CodeQor உருவாக்கியது — ஒரு உதவி வழிகாட்டி மட்டுமே. விண்ணப்பிக்க அதிகாரப்பூர்வ அரசு தளத்துக்கு அல்லது e-Sevai மையத்துக்குச் செல்லுங்கள். இங்கே பணம் செலுத்த முடியாது.']],
+    [['Charges can change','கட்டணங்கள் மாறலாம்'],
+     ['Every charge shows its source link and checked date. But charges and documents can change — check once on the official site before you go, and always take a receipt. If you spot a mistake, tell us through feedback and we will fix it.',
+      'ஒவ்வொரு கட்டணத்துக்கும் ஆதார இணைப்பும் சரிபார்த்த நாளும் காட்டப்படும். ஆனால் கட்டணங்களும் ஆவணங்களும் மாறலாம் — செல்வதற்கு முன் அதிகாரப்பூர்வ தளத்தில் ஒருமுறை பாருங்கள், ரசீதைக் கண்டிப்பாக வாங்குங்கள். தவறு தெரிந்தால் கருத்துப் பகுதியில் தெரிவியுங்கள்; சரிசெய்வோம்.']],
+    [['Community reports','மக்கள் அனுபவங்கள்'],
+     ['Reports are what people told us, unverified. We check before publishing, but a report is not proof about any centre.',
+      'அனுபவப் பதிவுகள் மக்கள் தெரிவித்தவை; சரிபார்க்கப்படாதவை. வெளியிடுவதற்கு முன் சரிபார்க்கிறோம், ஆனால் ஒரு பதிவு எந்த மையத்தைப் பற்றியும் ஆதாரம் அல்ல.']],
+    [['Centre list','மையங்கள் பட்டியல்'],
+     ['Finding a nearby centre takes you to a Google Maps search. The list is not ours; check that the centre is open before you go.',
+      'அருகில் உள்ள மையத்தைத் தேடுவது உங்களை Google Maps தேடலுக்கு அழைத்துச் செல்லும். பட்டியல் எங்களுடையது அல்ல; செல்வதற்கு முன் மையம் திறந்துள்ளதா என்று பாருங்கள்.']]
   ]},
   about:{title:'aboutWord',sections:[
-    [['SevaiReady என்ன?','SevaiReady enna?','What is SevaiReady?'],
-     ['Centre-க்கு போய் ஆவணம் இல்லாம திரும்ப வர்றது, கட்டணம் தெரியாம கூடுதல் பணம் குடுக்குறது — இத தடுக்க தான் SevaiReady. Papers checklist, official charge source-ஓட, steps, follow-up tracker — தமிழ், Tanglish, English-ல.',
-      'Centre-ku poi paper illama thirumba varradhu, charge theriyama extra panam kudukuradhu — idha thadukka dhaan SevaiReady. Papers checklist, official charge source-oda, steps, follow-up tracker — Tamil, Tanglish, English-la.',
-      'SevaiReady exists to stop return trips for a missing paper and extra money paid without knowing the official charge. Document checklists, official charge with source, steps and a follow-up tracker — in Tamil, Tanglish and English.']],
-    [['யார் உருவாக்கினது?','Yaaru create pannadhu?','Who made it?'],
-     ['CodeQor — Sreejith-ஓட brand. கருத்து/திருத்தம் இருந்தா feedback form-ல அனுப்புங்க; அதான் எங்கள தொடர்பு கொள்ள வழி.',
-      'CodeQor — Sreejith-oda brand. Feedback/correction irundha feedback form-la anuppunga; adhaan engala contact panna vazhi.',
-      'CodeQor — Sreejith\u2019s brand. For feedback or corrections, use the feedback form; that is how to reach us.']]
+    [['What is SevaiReady?','SevaiReady என்றால் என்ன?'],
+     ['SevaiReady exists to stop return trips for a missing document and extra money paid without knowing the official charge. Document checklists, the official charge with its source, steps and a follow-up tracker — in English and Tamil.',
+      'ஆவணம் இல்லாமல் மையத்திலிருந்து திரும்பி வருவதையும், அதிகாரப்பூர்வ கட்டணம் தெரியாமல் கூடுதல் பணம் கொடுப்பதையும் தடுக்கவே SevaiReady உள்ளது. ஆவணப் பட்டியல்கள், ஆதாரத்துடன் அதிகாரப்பூர்வ கட்டணம், வழிமுறைகள், கேட்க வேண்டிய நாளைக் கண்காணிக்கும் வசதி — ஆங்கிலத்திலும் தமிழிலும்.']],
+    [['Who made it?','யார் உருவாக்கினார்கள்?'],
+     ['CodeQor — Sreejith’s brand. For feedback or corrections, use the feedback form; that is how to reach us.',
+      'CodeQor — ஸ்ரீஜித்தின் பெயர். கருத்து அல்லது திருத்தம் இருந்தால் கருத்துப் படிவத்தில் அனுப்புங்கள்; எங்களைத் தொடர்பு கொள்ள அதுவே வழி.']]
   ]}
 };
-function legalText(triple){ return triple[langIdx()]||triple[1]||triple[2]||''; }
+function legalText(pair){ return pair[langIdx()]||pair[0]||''; }
 function screenLegal(main, key){
   main.appendChild(backLink('#/'));
   var wrap=el('div','reading legal');
@@ -1302,13 +1356,13 @@ function saveGuestTicks(slug, ticks){
 function shareTextFor(service, documents, ticks){
   var lines=[];
   lines.push('SevaiReady: '+pick(service,'title'));
-  if(service.fee_text) lines.push(t('officialCharge')+': '+service.fee_text);
+  if(feeText(service)) lines.push(t('officialCharge')+': '+feeText(service));
   lines.push(t('papersChecklist')+':');
   documents.forEach(function(doc,i){
     lines.push((ticks&&ticks[i]?'✓ ':'▢ ')+pick(doc,'name'));
   });
   lines.push(location.href);
-  lines.push(t('disclaimerShort')+' — SevaiReady by CodeQor');
+  lines.push(t('disclaimerShort')+' — '+t('brandLine'));
   return lines.join('\n');
 }
 var speechState={utterance:null};
@@ -1324,14 +1378,14 @@ function readAloud(text){
     return;
   }
   var voices=window.speechSynthesis.getVoices();
-  var wantTa=state.lang!=='en';
+  var wantTa=state.lang==='ta';
   var voice=null;
   voices.forEach(function(v){
     if(wantTa && v.lang && v.lang.toLowerCase().indexOf('ta')===0) voice=v;
     if(!wantTa && v.lang && v.lang.toLowerCase().indexOf('en')===0 && !voice) voice=v;
   });
-  if(wantTa && voices.length && !voice){
-    toast(t('noTamilVoice'));
+  if(voices.length && !voice){
+    toast(t(wantTa?'noTamilVoice':'noEnglishVoice'));
     return;
   }
   stopSpeech();
@@ -1396,7 +1450,7 @@ function renderServiceDetail(wrap, service){
   var ticks=loadGuestTicks(service.slug, documents.length);
 
   var printHead=el('div','print-only');
-  printHead.appendChild(el('p',null,'SevaiReady by CodeQor — '+t('tagline')));
+  printHead.appendChild(el('p',null,t('brandLine')+' — '+t('tagline')));
   printHead.appendChild(el('p',null,t('printedOn')+': '+fmtDate(todayStr())));
   wrap.appendChild(printHead);
 
@@ -1414,7 +1468,7 @@ function renderServiceDetail(wrap, service){
   var whereText=pickBody(service,'where')||service.where_text||t('centreLine');
   var whereBadge=badge(whereText,'pin','');
   metaRow.appendChild(whereBadge);
-  if(service.days_text) metaRow.appendChild(badge(t('daysWord')+': '+service.days_text,'clock','badge-info'));
+  if(daysText(service)) metaRow.appendChild(badge(t('daysWord')+': '+daysText(service),'clock','badge-info'));
   wrap.appendChild(metaRow);
 
   var chargeRed=el('div','charge-redflag');
@@ -1422,10 +1476,10 @@ function renderServiceDetail(wrap, service){
   var chargeLabel=el('div','charge-label');
   add(chargeLabel, icon('money',true), el('span',null,t('officialCharge')));
   charge.appendChild(chargeLabel);
-  charge.appendChild(el('div','charge-amount'+((service.fee_text||'').length>30?' charge-amount-long':''),service.fee_text||t('chargeAsk')));
-  if(service.fee_text) charge.appendChild(el('p',null,t('thisIsOfficial')));
+  charge.appendChild(el('div','charge-amount'+(feeText(service).length>30?' charge-amount-long':''),feeText(service)||t('chargeAsk')));
+  if(feeText(service)) charge.appendChild(el('p',null,t('thisIsOfficial')));
   else charge.appendChild(el('p',null,t('chargeNotVerified')));
-  var sourceName=service.source_note||service.source_name||'';
+  var sourceName=sourceNote(service)||service.source_name||'';
   var sourceUrl=service.fee_source_url||service.source_url||'';
   if(sourceName||sourceUrl){
     var sourceP=el('p','muted');
@@ -1578,7 +1632,7 @@ function renderServiceDetail(wrap, service){
   function speakService(){
     var parts=[];
     parts.push(pick(service,'title')+'.');
-    if(service.fee_text) parts.push(t('officialCharge')+': '+service.fee_text+'.');
+    if(feeText(service)) parts.push(t('officialCharge')+': '+feeText(service)+'.');
     parts.push(t('papersChecklist')+'.');
     documents.forEach(function(doc,i){
       parts.push(pick(doc,'name')+(ticks[i]?' — '+t('ready'):'')+'.');
@@ -1668,8 +1722,8 @@ function renderServiceDetail(wrap, service){
 /* ---------- auth ---------- */
 function afterAuth(user){
   state.user=user;
-  if(user && LANGS.indexOf(user.lang_pref)>=0 && user.lang_pref!==state.lang){
-    state.lang=user.lang_pref;
+  if(user && user.lang_pref && normalizeLang(user.lang_pref)!==state.lang){
+    state.lang=normalizeLang(user.lang_pref);
     try{ localStorage.setItem('sevaiready_lang',state.lang); }catch(e){}
     applyHtmlLang();
   }
@@ -1730,7 +1784,7 @@ function screenRegister(main){
   form.appendChild(pw.wrap);
   var langField=el('fieldset','field');
   langField.appendChild(el('legend',null,t('languageWord')));
-  [['ta','தமிழ்'],['tanglish','Tanglish'],['en','English']].forEach(function(pair){
+  [['en','English'],['ta','தமிழ்']].forEach(function(pair){
     var label=el('label','radio-card');
     var radio=el('input'); radio.type='radio'; radio.name='register-lang'; radio.value=pair[0];
     radio.checked=state.lang===pair[0];
@@ -1982,7 +2036,7 @@ function screenChecklistDetail(main, id){
         var lines=['SevaiReady: '+(checklist.title_snapshot||''),t('papersChecklist')+':'];
         items.forEach(function(item){ lines.push((item.done?'✓ ':'▢ ')+item.label); });
         lines.push(location.href);
-        lines.push(t('disclaimerShort')+' — SevaiReady by CodeQor');
+        lines.push(t('disclaimerShort')+' — '+t('brandLine'));
         copyTextWithFallback(lines.join('\n'),t('copied'));
       }));
       actions.appendChild(btn(t('copyLink'),'copy','btn btn-secondary',function(){
@@ -2102,15 +2156,15 @@ function trackerForm(main, existing, presetService){
     form.appendChild(fieldWrap('tracker-applied',t('appliedOn'),appliedInput));
     var whereField=el('fieldset','field');
     whereField.appendChild(el('legend',null,t('whereApplied')));
-    [['online','Online'],['centre','e-Sevai centre'],['office','Office']].forEach(function(pair){
+    [['Online','whereOnline'],['e-Sevai centre','whereCentre'],['Office','whereOffice']].forEach(function(pair){
       var label=el('label','radio-card');
-      var radio=el('input'); radio.type='radio'; radio.name='tracker-where'; radio.value=pair[1];
-      if(existing&&existing.office_name===pair[1]) radio.checked=true;
+      var radio=el('input'); radio.type='radio'; radio.name='tracker-where'; radio.value=pair[0];
+      if(existing&&existing.office_name===pair[0]) radio.checked=true;
       radio.addEventListener('change',function(){
         var office=document.getElementById('tracker-office');
-        if(office&&!office.value) office.value=pair[1];
+        if(office&&!office.value) office.value=pair[0];
       });
-      add(label,radio,el('span',null,pair[1]));
+      add(label,radio,el('span',null,t(pair[1])));
       whereField.appendChild(label);
     });
     form.appendChild(whereField);
@@ -2215,7 +2269,7 @@ function screenTrackerDetail(main, id){
         var line=t('nextFollowup')+': '+fmtDate(tracker.followup_on);
         if(tracker.followup_on<today&&tracker.status!=='completed') line+=' — '+daysBetween(tracker.followup_on,today)+' '+t('daysLate');
         else if(tracker.followup_on===today) line+=' — '+t('followupToday');
-        else line+=' ('+daysBetween(today,tracker.followup_on)+' days)';
+        else line+=' ('+daysBetween(today,tracker.followup_on)+' '+t('daysSuffix')+')';
         var p=el('p'); add(p,icon('clock',true),el('strong',null,' '+line));
         card.appendChild(p);
       }
@@ -2296,7 +2350,7 @@ function screenTrackerDetail(main, id){
 
       wrap.appendChild(el('h2',null,t('history')));
       var events=tracker.events||[];
-      if(!events.length) wrap.appendChild(emptyState(t('history')+' — '+t('noReportsYet'),null,null));
+      if(!events.length) wrap.appendChild(emptyState(t('noHistory'),null,null));
       else{
         var history=el('ul','history');
         events.slice().reverse().forEach(function(ev){
@@ -2566,7 +2620,7 @@ function screenAccount(main){
   profileForm.appendChild(fieldWrap('account-email',t('email'),emailInput));
   var langField=el('fieldset','field');
   langField.appendChild(el('legend',null,t('languageWord')));
-  [['ta','தமிழ்'],['tanglish','Tanglish'],['en','English']].forEach(function(pair){
+  [['en','English'],['ta','தமிழ்']].forEach(function(pair){
     var label=el('label','radio-card');
     var radio=el('input'); radio.type='radio'; radio.name='account-lang'; radio.value=pair[0];
     radio.checked=state.lang===pair[0];
@@ -2748,7 +2802,12 @@ function screenAdmin(main){
         if(typeof stats[key]!=='number'&&typeof stats[key]!=='string') return;
         var card=el('a','card stat-card'); card.href=links[key]||'#/admin';
         card.appendChild(el('div','stat-num',String(stats[key])));
-        card.appendChild(el('div','stat-label',key.replace(/_/g,' ')));
+        var statKeys={users:'statUsers',services:'statServices',active_services:'statActiveServices',
+          inactive_services:'statInactiveServices',categories:'statCategories',checklists:'statChecklists',
+          trackers:'statTrackers',reports:'statReports',pending_reports:'statPendingReports',
+          approved_reports:'statApprovedReports',rejected_reports:'statRejectedReports',
+          feedback:'statFeedback',feedback_new:'statFeedbackNew'};
+        card.appendChild(el('div','stat-label',statKeys[key]?t(statKeys[key]):key.replace(/_/g,' ')));
         grid.appendChild(card);
       });
       if(!grid.children.length) wrap.appendChild(emptyState(t('adminStats'),null,null));
@@ -2785,7 +2844,7 @@ function screenAdminReports(main, query){
       reports.forEach(function(report){
         var card=reportCard(report,true);
         var adminMeta=[];
-        if(report.user_id) adminMeta.push('user_id: '+report.user_id);
+        if(report.user_id) adminMeta.push(t('roleUser')+': '+report.user_id);
         if(report.reporter_name) adminMeta.push(report.reporter_name);
         if(report.reporter_email) adminMeta.push(report.reporter_email);
         if(adminMeta.length) card.appendChild(el('p','muted',adminMeta.join(' · ')));
@@ -2839,7 +2898,7 @@ function screenAdminServices(main){
     var q=searchInput.value.trim().toLowerCase();
     var list=allServices.filter(function(s){
       if(!q) return true;
-      return [s.slug,s.title_ta,s.title_tanglish,s.title_en,s.category].join(' ').toLowerCase().indexOf(q)>=0;
+      return [s.slug,s.title_ta,s.title_en,s.category].join(' ').toLowerCase().indexOf(q)>=0;
     });
     if(!list.length){ wrap.appendChild(emptyState(t('noResults'),t('adminTitle'),'#/admin')); return; }
     list.forEach(function(service){
@@ -2848,14 +2907,14 @@ function screenAdminServices(main){
       card.appendChild(el('h3',null,pick(service,'title')));
       card.appendChild(el('p','muted',service.slug+' · '+esc(service.category)));
       var meta=el('div','meta-row');
-      var fee=el('span'); add(fee,icon('money',true),el('span',null,service.fee_text||t('chargeAsk')));
+      var fee=el('span'); add(fee,icon('money',true),el('span',null,feeText(service)||t('chargeAsk')));
       meta.appendChild(fee);
-      if(service.days_text){ var days=el('span'); add(days,icon('clock',true),el('span',null,service.days_text)); meta.appendChild(days); }
+      if(daysText(service)){ var days=el('span'); add(days,icon('clock',true),el('span',null,daysText(service))); meta.appendChild(days); }
       card.appendChild(meta);
       card.appendChild(el('p','muted',t('checkedOn')+': '+(service.last_verified_at?fmtDate(service.last_verified_at):'—')));
       if(stale) card.appendChild(badge(t('staleWord'),'alert','badge-warning'));
       var active=service.is_active!==undefined?service.is_active:service.active;
-      if(active!==undefined) card.appendChild(badge(active?t('activeWord'):t('cancel'),active?'check':'x',active?'badge-success':'badge-danger'));
+      if(active!==undefined) card.appendChild(badge(active?t('activeWord'):t('inactiveWord'),active?'check':'x',active?'badge-success':'badge-danger'));
       card.appendChild(el('div'));
       card.appendChild(linkBtn(t('editWord'),'edit','btn','#/admin/services/'+encodeURIComponent(service.slug)+'/edit'));
       wrap.appendChild(card);
@@ -2890,11 +2949,15 @@ function screenAdminServiceEdit(main, slug){
       wrap.appendChild(el('h1',null,t('editWord')+' — '+pick(service,'title')));
       if(isStale(service.last_verified_at)) wrap.appendChild(banner('warning','alert',t('staleWord')));
       var form=el('form','card'); form.noValidate=true;
-      var feeInput=textInput('text',service.fee_text||'');
-      form.appendChild(fieldWrap('admin-fee',t('feeText'),feeInput));
-      var daysInput=textInput('text',service.days_text||'');
-      form.appendChild(fieldWrap('admin-days',t('daysText'),daysInput));
-      if(service.source_note) form.appendChild(el('p','muted',t('source')+': '+service.source_note));
+      var feeEnInput=textInput('text',service.fee_text_en||service.fee_text||'');
+      form.appendChild(fieldWrap('admin-fee-en',t('feeTextEn'),feeEnInput));
+      var feeTaInput=textInput('text',service.fee_text_ta||'');
+      form.appendChild(fieldWrap('admin-fee-ta',t('feeTextTa'),feeTaInput));
+      var daysEnInput=textInput('text',service.days_text_en||service.days_text||'');
+      form.appendChild(fieldWrap('admin-days-en',t('daysTextEn'),daysEnInput));
+      var daysTaInput=textInput('text',service.days_text_ta||'');
+      form.appendChild(fieldWrap('admin-days-ta',t('daysTextTa'),daysTaInput));
+      if(sourceNote(service)) form.appendChild(el('p','muted',t('source')+': '+sourceNote(service)));
       var sourceUrlInput=textInput('url',service.fee_source_url||service.source_url||'');
       form.appendChild(fieldWrap('admin-source-url',t('sourceUrl'),sourceUrlInput));
       var officialInput=textInput('url',service.official_url||service.apply_url||service.official_link||'');
@@ -2914,14 +2977,17 @@ function screenAdminServiceEdit(main, slug){
       form.addEventListener('submit',function(e){
         e.preventDefault();
         var errors=[];
-        if(feeInput.value.trim()&&!sourceUrlInput.value.trim()) errors.push({id:'admin-source-url',message:t('required')+' — '+t('sourceUrl')});
-        if(feeInput.value.trim()&&!verifiedInput.value) errors.push({id:'admin-verified',message:t('required')+' — '+t('verifiedDate')});
+        var feeTyped=feeEnInput.value.trim()||feeTaInput.value.trim();
+        if(feeTyped&&!sourceUrlInput.value.trim()) errors.push({id:'admin-source-url',message:t('required')+' — '+t('sourceUrl')});
+        if(feeTyped&&!verifiedInput.value) errors.push({id:'admin-verified',message:t('required')+' — '+t('verifiedDate')});
         showFormErrors(form,errors);
         if(errors.length) return;
         setBusy(submit,true);
         api('/api/admin/services/'+encodeURIComponent(slug),{method:'PATCH',body:{
-          fee_text:feeInput.value.trim(),
-          days_text:daysInput.value.trim(),
+          fee_text_en:feeEnInput.value.trim(),
+          fee_text_ta:feeTaInput.value.trim(),
+          days_text_en:daysEnInput.value.trim(),
+          days_text_ta:daysTaInput.value.trim(),
           fee_source_url:sourceUrlInput.value.trim(),
           official_url:officialInput.value.trim(),
           last_verified_at:verifiedInput.value||null,
@@ -2933,7 +2999,7 @@ function screenAdminServiceEdit(main, slug){
           location.hash='#/admin/services';
         }).catch(function(err){
           setBusy(submit,false);
-          showFormErrors(form,[{id:'admin-fee',message:err.message||t('loadError')}]);
+          showFormErrors(form,[{id:'admin-fee-en',message:err.message||t('loadError')}]);
         });
       });
       wrap.appendChild(form);
@@ -2988,7 +3054,7 @@ function screenAdminFeedback(main, query){
           (state.servicesCache||[]).forEach(function(x){ if(x.slug===item.service_slug) svc=x; });
           meta.push(svc?pick(svc,'title'):item.service_slug);
         }
-        if(item.report_id) meta.push('report: '+item.report_id);
+        if(item.report_id) meta.push(t('reports')+': '+item.report_id);
         if(item.reporter_name) meta.push(item.reporter_name);
         if(item.reporter_email) meta.push(item.reporter_email);
         if(item.contact_email) meta.push(item.contact_email);
@@ -3052,7 +3118,7 @@ function screenAdminUsers(main){
       row.appendChild(el('td',null,u.name||''));
       row.appendChild(el('td',null,u.email||''));
       var roleCell=el('td');
-      roleCell.appendChild(badge(u.role||'user',u.role==='admin'?'shield':'user',u.role==='admin'?'badge-primary':'badge-info'));
+      roleCell.appendChild(badge(u.role==='admin'?t('roleAdmin'):t('roleUser'),u.role==='admin'?'shield':'user',u.role==='admin'?'badge-primary':'badge-info'));
       row.appendChild(roleCell);
       row.appendChild(el('td',null,u.created_at?fmtDate(u.created_at):''));
       row.appendChild(el('td',null,u.reports_count!==undefined?String(u.reports_count):(u.report_count!==undefined?String(u.report_count):'')));
@@ -3132,7 +3198,7 @@ function renderRoute(){
   var titleKeys={home:'tagline',services:'allServices',reports:'reports',help:'help',
     privacy:'privacyWord',terms:'termsWord',about:'aboutWord',feedback:'feedbackWord',
     login:'login',register:'register',dashboard:'myPage',account:'accountTitle'};
-  document.title=(titleKeys[state.route.name]?t(titleKeys[state.route.name])+' — ':'')+'SevaiReady by CodeQor';
+  document.title=(titleKeys[state.route.name]?t(titleKeys[state.route.name])+' — ':'')+t('brandLine');
   renderChrome();
   var main=document.getElementById('main');
   main.textContent='';
@@ -3208,8 +3274,8 @@ function init(){
   updateOfflineBar();
   api('/api/auth/me').then(function(d){
     state.user=d.user||null;
-    if(state.user&&LANGS.indexOf(state.user.lang_pref)>=0&&state.user.lang_pref!==state.lang){
-      state.lang=state.user.lang_pref;
+    if(state.user&&state.user.lang_pref&&normalizeLang(state.user.lang_pref)!==state.lang){
+      state.lang=normalizeLang(state.user.lang_pref);
       try{ localStorage.setItem('sevaiready_lang',state.lang); }catch(e){}
       applyHtmlLang();
     }

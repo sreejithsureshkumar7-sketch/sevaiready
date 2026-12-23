@@ -2,7 +2,7 @@
 /* SevaiReady service worker — offline shell + service-guide catalogue only.
    NEVER caches auth/account/admin data or any write request. Personal data
    (checklists, trackers, reports, feedback) always needs the network. */
-var CACHE = 'sevaiready-v1.1.0';
+var CACHE = 'sevaiready-v1.2.0';
 var SHELL = ['/', '/index.html', '/app.js', '/styles.css',
   '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 var CATALOGUE = [/^\/api\/services$/, /^\/api\/services\/[^/]+$/,
@@ -44,7 +44,7 @@ self.addEventListener('fetch', function (event) {
       }).catch(function () {
         return caches.match(request).then(function (cached) {
           if (cached) return cached;
-          return new Response(JSON.stringify({ error: 'Internet illa. Offline-la indha guide innum save aagala.' }),
+          return new Response(JSON.stringify({ error: 'No internet. This guide is not saved offline yet.', code: 'offline' }),
             { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
         });
       })

@@ -30,12 +30,18 @@ const STATIC_FILES = {
 };
 const MAX_BODY = 32 * 1024;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const SECRET_WARNING = 'Aadhaar / PAN / OTP number inga type pannadhinga. Andha number-a remove panni save pannunga.';
+const SECRET_WARNING = 'Do not type an Aadhaar / PAN / OTP number here. Remove that number and save again.';
 
-function httpError(status, message) {
-  return Object.assign(new Error(message), { status });
+// Errors carry a stable code; the frontend shows the message in the
+// selected language (English | Tamil). The English message here is the
+// API fallback for non-browser clients.
+function httpError(status, message, code) {
+  return Object.assign(new Error(message), { status, code: code || 'validation' });
 }
-function bad(message) { throw httpError(400, message); }
+function bad(message, code) { throw httpError(400, message, code); }
+function sendError(res, status, code, message) {
+  return sendJson(res, status, { error: message, code });
+}
 
 function sendJson(res, status, obj, extraHeaders = {}) {
   const body = JSON.stringify(obj);
@@ -76,17 +82,17 @@ function readJsonBody(req) {
       chunks.push(chunk);
     });
     req.on('end', () => {
-      if (tooLarge) return reject(httpError(413, 'Request romba perusu. Konjam chinna-dha anuppunga.'));
+      if (tooLarge) return reject(httpError(413, 'The request is too large. Please send a smaller one.', 'too_large'));
       const text = Buffer.concat(chunks).toString('utf8').trim();
       if (!text) return resolve({});
       try {
         const parsed = JSON.parse(text);
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          return reject(httpError(400, 'Request JSON object-a irukkanum.'));
+          return reject(httpError(400, 'The request must be a JSON object.', 'bad_json'));
         }
         resolve(parsed);
       } catch {
-        reject(httpError(400, 'JSON sari illa. Thirumba try pannunga.'));
+        reject(httpError(400, 'The JSON is not valid. Please try again.', 'bad_json'));
       }
     });
     req.on('error', reject);
@@ -96,8 +102,10 @@ function readJsonBody(req) {
 // ---------- validation helpers ----------
 function normalizeLang(value) {
   if (value === 'ta' || value === 'tamil') return 'ta';
-  if (value === 'tanglish' || value === 'ta-Latn') return 'tanglish';
   if (value === 'en' || value === 'english') return 'en';
+  // Legacy preference from before the English/Tamil-only update:
+  // those users were reading Roman script, so migrate to English.
+  if (value === 'tanglish' || value === 'ta-Latn') return 'en';
   return null;
 }
 
@@ -108,13 +116,13 @@ function validPassword(password) {
 function stringField(body, key, { required = false, min = 0, max = 500, label = key } = {}) {
   const value = body[key];
   if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '')) {
-    if (required) bad(`${label} kandippa venum.`);
+    if (required) bad(`${label} is required.`);
     return value === undefined ? undefined : null;
   }
-  if (typeof value !== 'string') bad(`${label} text-a irukkanum.`);
+  if (typeof value !== 'string') bad(`${label} must be text.`);
   const trimmed = value.trim();
-  if (trimmed.length < min) bad(`${label} romba chinnadhu.`);
-  if (trimmed.length > max) bad(`${label} romba perusu (max ${max} letters).`);
+  if (trimmed.length < min) bad(`${label} is too short.`);
+  if (trimmed.length > max) bad(`${label} is too long (maximum ${max} characters).`);
   return trimmed;
 }
 
@@ -123,12 +131,12 @@ function dateField(body, key, label) {
   if (value === undefined) return undefined;
   if (value === null || value === '') return null;
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
-    bad(`${label} date sari illa (YYYY-MM-DD).`);
+    bad(`${label} date is not valid (YYYY-MM-DD).`);
   }
   const [y, m, d] = value.trim().split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
-    bad(`${label} date sari illa.`);
+    bad(`${label} date is not valid.`);
   }
   return value.trim();
 }
@@ -137,21 +145,21 @@ function urlField(body, key, label) {
   const value = stringField(body, key, { max: 500, label });
   if (value === undefined || value === null) return value;
   let parsed;
-  try { parsed = new URL(value); } catch { bad(`${label} link sari illa.`); }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') bad(`${label} link sari illa.`);
+  try { parsed = new URL(value); } catch { bad(`${label} link is not valid.`); }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') bad(`${label} link is not valid.`);
   return value;
 }
 
 function validateChecklistItems(items) {
-  if (!Array.isArray(items)) bad('Checklist items list-a irukkanum.');
-  if (items.length > 50) bad('Checklist-la max 50 papers dhaan vaikka mudiyum.');
+  if (!Array.isArray(items)) bad('Checklist items must be a list.');
+  if (items.length > 50) bad('A checklist can have at most 50 documents.');
   return items.map((item) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) bad('Checklist item sari illa.');
+    if (!item || typeof item !== 'object' || Array.isArray(item)) bad('A checklist item is not valid.');
     if (typeof item.label !== 'string' || item.label.trim() === '' || item.label.trim().length > 200) {
-      bad('Ovvoru paper perum venum (max 200 letters).');
+      bad('Every document needs a name (maximum 200 characters).');
     }
-    if (item.mandatory !== undefined && typeof item.mandatory !== 'boolean') bad('mandatory true/false irukkanum.');
-    if (item.done !== undefined && typeof item.done !== 'boolean') bad('done true/false irukkanum.');
+    if (item.mandatory !== undefined && typeof item.mandatory !== 'boolean') bad('mandatory must be true or false.');
+    if (item.done !== undefined && typeof item.done !== 'boolean') bad('done must be true or false.');
     return { label: item.label.trim(), mandatory: item.mandatory === true, done: item.done === true };
   });
 }
@@ -188,7 +196,7 @@ async function createServer(options = {}) {
   const adminPassword = options.adminPassword || process.env.ADMIN_PASSWORD;
   if (adminEmail && adminPassword) {
     if (!EMAIL_RE.test(String(adminEmail).trim())) {
-      console.error('ADMIN_EMAIL sari illa; admin account create pannala.');
+      console.error('ADMIN_EMAIL is not valid; admin account was not created.');
     } else if (!(await db.getUserByEmail(adminEmail))) {
       await db.createUser({
         name: options.adminName || process.env.ADMIN_NAME || 'Admin',
@@ -227,7 +235,7 @@ async function createServer(options = {}) {
   }
 
   async function requireServiceSlug(slug) {
-    if (!(await db.serviceExists(slug))) bad('Indha service kedakala. Service list-la irundhu select pannunga.');
+    if (!(await db.serviceExists(slug))) bad('This service was not found. Please select from the service list.', 'not_found_service');
   }
 
   const server = http.createServer(async (req, res) => {
@@ -236,7 +244,7 @@ async function createServer(options = {}) {
     try {
       url = new URL(req.url, 'http://127.0.0.1');
     } catch {
-      return sendJson(res, 400, { error: 'Link sari illa.' });
+      return sendError(res, 400, 'bad_link', 'The link is not valid.');
     }
     let pathname = url.pathname;
     if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
@@ -254,7 +262,7 @@ async function createServer(options = {}) {
         try {
           content = fs.readFileSync(path.join(PUBLIC_DIR, file));
         } catch {
-          return sendJson(res, 404, { error: 'Indha page illa.' });
+          return sendError(res, 404, 'not_found_page', 'This page does not exist.');
         }
         res.writeHead(200, {
           'Content-Type': type, 'Content-Length': content.length,
@@ -290,32 +298,32 @@ async function createServer(options = {}) {
         return;
       }
 
-      if (!pathname.startsWith('/api/')) return sendJson(res, 404, { error: 'Indha page illa.' });
+      if (!pathname.startsWith('/api/')) return sendError(res, 404, 'not_found_page', 'This page does not exist.');
 
       // CSRF guard: mutating requests with an Origin must come from this host.
       if (method !== 'GET' && req.headers.origin) {
         let originHost = null;
         try { originHost = new URL(req.headers.origin).host; } catch { /* blocked below */ }
         if (originHost !== req.headers.host) {
-          return sendJson(res, 403, { error: 'Vera website-la irundhu request block panniyachu.' });
+          return sendError(res, 403, 'cross_origin', 'Requests from another website are blocked.');
         }
       }
 
       const user = await currentUser(req);
       const publicUser = user ? (({ sessionId, ...rest }) => rest)(user) : null;
       const requireUser = () => {
-        if (!user) { sendJson(res, 401, { error: 'Login panna apram dhaan idhu work aagum.' }); return false; }
+        if (!user) { sendError(res, 401, 'login_required', 'Please log in first.'); return false; }
         return true;
       };
       const requireAdmin = () => {
-        if (!user) { sendJson(res, 401, { error: 'Login panna apram dhaan idhu work aagum.' }); return false; }
-        if (user.role !== 'admin') { sendJson(res, 403, { error: 'Admin mattum dhaan idhu panna mudiyum.' }); return false; }
+        if (!user) { sendError(res, 401, 'login_required', 'Please log in first.'); return false; }
+        if (user.role !== 'admin') { sendError(res, 403, 'admin_only', 'Only an admin can do this.'); return false; }
         return true;
       };
 
       async function jsonBody() {
         if (!String(req.headers['content-type'] || '').toLowerCase().includes('application/json')) {
-          throw httpError(415, 'Content-Type application/json irukkanum.');
+          throw httpError(415, 'Content-Type must be application/json.', 'bad_content_type');
         }
         return readJsonBody(req);
       }
@@ -323,14 +331,14 @@ async function createServer(options = {}) {
       const authLimited = () => rateLimited(req, 'auth', 60);
       const reportLimited = () => rateLimited(req, 'report', 60);
       const feedbackLimited = () => rateLimited(req, 'feedback', 30);
-      const tooMany = (message) => sendJson(res, 429,
-        { error: message || 'Romba try panniteenga. Oru nimisham wait pannunga.' },
+      const tooMany = () => sendJson(res, 429,
+        { error: 'Too many tries. Please wait one minute.', code: 'rate_limited' },
         { 'Retry-After': '60' });
 
       // ================= public: health / catalog / stats =================
       if (method === 'GET' && pathname === '/api/health') {
         return sendJson(res, 200, {
-          ok: true, app: 'SevaiReady', version: '1.1.0', dbMode: db.mode, schemaVersion: db.schemaVersion,
+          ok: true, app: 'SevaiReady', version: '1.2.0', dbMode: db.mode, schemaVersion: db.schemaVersion,
           time: new Date().toISOString(),
         });
       }
@@ -350,7 +358,7 @@ async function createServer(options = {}) {
       const serviceMatch = pathname.match(/^\/api\/services\/([^/]+)$/);
       if (method === 'GET' && serviceMatch) {
         const service = await db.getServiceBySlug(param(serviceMatch));
-        if (!service) return sendJson(res, 404, { error: 'Indha service kedakala.' });
+        if (!service) return sendError(res, 404, 'not_found_service', 'This service was not found.');
         return sendJson(res, 200, { service });
       }
 
@@ -362,27 +370,27 @@ async function createServer(options = {}) {
       if (method === 'POST' && pathname === '/api/auth/register') {
         if (authLimited()) return tooMany();
         const body = await jsonBody();
-        const name = stringField(body, 'name', { required: true, min: 2, max: 60, label: 'Peru' });
+        const name = stringField(body, 'name', { required: true, min: 2, max: 60, label: 'Name' });
         const email = stringField(body, 'email', { required: true, max: 254, label: 'Email' });
-        if (!EMAIL_RE.test(email)) bad('Email sariya type pannunga.');
+        if (!EMAIL_RE.test(email)) bad('Please type a correct email.', 'email_invalid');
         if (!validPassword(body.password)) {
-          bad('Password 8 letters-ku mela, oru number-um venum.');
+          bad('Password needs at least 8 characters and one number.', 'password_weak');
         }
-        let langPref = 'tanglish';
+        let langPref = 'en';
         const rawLang = body.lang_pref !== undefined ? body.lang_pref : body.langPref;
         if (rawLang !== undefined) {
           langPref = normalizeLang(rawLang);
-          if (!langPref) bad('Mozhi select pannunga: ta, tanglish, illa en.');
+          if (!langPref) bad('Please choose a language: English or Tamil.', 'language_invalid');
         }
         if (await db.getUserByEmail(email)) {
-          return sendJson(res, 409, { error: 'Indha email already register aagiruku. Login pannunga.' });
+          return sendError(res, 409, 'email_taken', 'This email is already registered. Please log in.');
         }
         let created;
         try {
           created = await db.createUser({ name, email, passwordHash: auth.hashPassword(body.password), langPref });
         } catch (err) {
           if (err.code === '23505' || /UNIQUE/i.test(String(err.message))) {
-            return sendJson(res, 409, { error: 'Indha email already register aagiruku. Login pannunga.' });
+            return sendError(res, 409, 'email_taken', 'This email is already registered. Please log in.');
           }
           throw err;
         }
@@ -394,11 +402,11 @@ async function createServer(options = {}) {
         const body = await jsonBody();
         const email = stringField(body, 'email', { required: true, max: 254, label: 'Email' });
         if (typeof body.password !== 'string' || body.password === '' || body.password.length > 128) {
-          bad('Password type pannunga.');
+          bad('Please type your password.', 'password_required');
         }
         const row = await db.getUserByEmail(email);
         if (!row || !auth.verifyPassword(body.password, row.password_hash)) {
-          return sendJson(res, 401, { error: 'Email illa password thappu. Check panni try pannunga.' });
+          return sendError(res, 401, 'bad_credentials', 'Email or password is wrong. Please check and try again.');
         }
         return sendJson(res, 200, { user: await db.getUserById(row.id) }, await startSession(row.id));
       }
@@ -410,24 +418,24 @@ async function createServer(options = {}) {
       }
 
       if (method === 'GET' && pathname === '/api/auth/me') {
-        if (!user) return sendJson(res, 401, { error: 'Login pannala.' });
+        if (!user) return sendError(res, 401, 'login_required', 'Please log in first.');
         return sendJson(res, 200, { user: publicUser });
       }
 
       if (method === 'PATCH' && pathname === '/api/auth/me') {
         if (!requireUser()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         const body = await jsonBody();
         const fields = {};
         if (body.name !== undefined) {
-          fields.name = stringField(body, 'name', { required: true, min: 2, max: 60, label: 'Peru' });
+          fields.name = stringField(body, 'name', { required: true, min: 2, max: 60, label: 'Name' });
         }
         const rawLang = body.lang_pref !== undefined ? body.lang_pref : body.langPref;
         if (rawLang !== undefined) {
           fields.langPref = normalizeLang(rawLang);
-          if (!fields.langPref) bad('Mozhi select pannunga: ta, tanglish, illa en.');
+          if (!fields.langPref) bad('Please choose a language: English or Tamil.', 'language_invalid');
         }
-        if (Object.keys(fields).length === 0) bad('Maathuradhu edhuvum illa.');
+        if (Object.keys(fields).length === 0) bad('There is nothing to change.', 'nothing_to_change');
         return sendJson(res, 200, { user: await db.updateUserProfile(user.id, fields) });
       }
 
@@ -437,16 +445,16 @@ async function createServer(options = {}) {
         const body = await jsonBody();
         const currentPassword = body.current_password !== undefined ? body.current_password : body.currentPassword;
         const newPassword = body.new_password !== undefined ? body.new_password : body.newPassword;
-        if (typeof currentPassword !== 'string' || currentPassword === '') bad('Ippo irukka password type pannunga.');
-        if (!validPassword(newPassword)) bad('Pudhu password 8 letters-ku mela, oru number-um venum.');
+        if (typeof currentPassword !== 'string' || currentPassword === '') bad('Please type your current password.', 'password_required');
+        if (!validPassword(newPassword)) bad('The new password needs at least 8 characters and one number.', 'password_weak');
         const row = await db.getUserByEmail(user.email);
         if (!auth.verifyPassword(currentPassword, row.password_hash)) {
-          return sendJson(res, 401, { error: 'Ippo irukka password thappu.' });
+          return sendError(res, 401, 'wrong_password', 'The current password is wrong.');
         }
         await db.updatePassword(user.id, auth.hashPassword(newPassword));
         const token = auth.parseCookies(req)[auth.COOKIE_NAME];
         await db.deleteOtherSessions(user.id, auth.hashToken(token));
-        return sendJson(res, 200, { ok: true, message: 'Password maathiyachu. Vera device ellam logout aayidhu.' });
+        return sendJson(res, 200, { ok: true, message: 'Password changed. Other devices have been logged out.' });
       }
 
       if (method === 'DELETE' && pathname === '/api/auth/me') {
@@ -455,11 +463,11 @@ async function createServer(options = {}) {
         const body = await jsonBody();
         const row = await db.getUserByEmail(user.email);
         if (typeof body.password !== 'string' || !auth.verifyPassword(body.password, row.password_hash)) {
-          return sendJson(res, 401, { error: 'Password thappu. Account delete pannala.' });
+          return sendError(res, 401, 'wrong_password', 'The password is wrong. The account was not deleted.');
         }
         await db.deleteUser(user.id);
         return sendJson(res, 200,
-          { ok: true, message: 'Account delete aayidhu.' },
+          { ok: true, message: 'Account deleted.' },
           { 'Set-Cookie': auth.clearSessionCookie(cookieSecure) });
       }
 
@@ -472,34 +480,34 @@ async function createServer(options = {}) {
 
       if (method === 'POST' && pathname === '/api/me/checklists') {
         if (!requireUser()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         const body = await jsonBody();
         const serviceSlug = stringField(body, 'service_slug', { max: 100, label: 'Service' }) || null;
-        let title = stringField(body, 'title_snapshot', { max: 160, label: 'Checklist peru' });
+        let title = stringField(body, 'title_snapshot', { max: 160, label: 'Checklist name' });
         if (serviceSlug) {
           await requireServiceSlug(serviceSlug);
           if (!title) {
             const svc = await db.getServiceBySlug(serviceSlug, { includeInactive: true });
-            title = svc.title_tanglish || svc.title_en || svc.title_ta || serviceSlug;
+            title = svc.title_en || svc.title_ta || serviceSlug;
           }
         }
-        if (!title) bad('Service select pannunga illa checklist peru type pannunga.');
-        if (body.items === undefined) bad('Checklist papers venum.');
+        if (!title) bad('Please select a service or type a checklist name.');
+        if (body.items === undefined) bad('Checklist documents are required.');
         const items = validateChecklistItems(body.items);
         const checklist = await db.createChecklist(user.id, { serviceSlug, titleSnapshot: title, items });
-        return sendJson(res, 201, { checklist, message: 'Saved! My Page-la irukku.' });
+        return sendJson(res, 201, { checklist, message: 'Saved! It is in My Page.' });
       }
 
       const checklistMatch = pathname.match(/^\/api\/me\/checklists\/([^/]+)$/);
       if (checklistMatch && method === 'GET') {
         if (!requireUser()) return;
         const checklist = await db.getChecklist(user.id, param(checklistMatch));
-        if (!checklist) return sendJson(res, 404, { error: 'Indha checklist kedakala.' });
+        if (!checklist) return sendError(res, 404, 'not_found_checklist', 'This checklist was not found.');
         return sendJson(res, 200, { checklist });
       }
       if (checklistMatch && method === 'PATCH') {
         if (!requireUser()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         const body = await jsonBody();
         const fields = {};
         if (body.service_slug !== undefined) {
@@ -508,19 +516,19 @@ async function createServer(options = {}) {
         }
         if (body.title_snapshot !== undefined) {
           fields.titleSnapshot = stringField(body, 'title_snapshot',
-            { required: true, max: 160, label: 'Checklist peru' });
+            { required: true, max: 160, label: 'Checklist name' });
         }
         if (body.items !== undefined) fields.items = validateChecklistItems(body.items);
-        if (Object.keys(fields).length === 0) bad('Maathuradhu edhuvum illa.');
+        if (Object.keys(fields).length === 0) bad('There is nothing to change.', 'nothing_to_change');
         const checklist = await db.updateChecklist(user.id, param(checklistMatch), fields);
-        if (!checklist) return sendJson(res, 404, { error: 'Indha checklist kedakala.' });
+        if (!checklist) return sendError(res, 404, 'not_found_checklist', 'This checklist was not found.');
         return sendJson(res, 200, { checklist });
       }
       if (checklistMatch && method === 'DELETE') {
         if (!requireUser()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         if (!(await db.deleteChecklist(user.id, param(checklistMatch)))) {
-          return sendJson(res, 404, { error: 'Indha checklist kedakala.' });
+          return sendError(res, 404, 'not_found_checklist', 'This checklist was not found.');
         }
         return sendJson(res, 200, { ok: true });
       }
@@ -531,18 +539,18 @@ async function createServer(options = {}) {
         const has = (key) => body[key] !== undefined;
         if (!partial || has('kind')) {
           const kind = has('kind') ? body.kind : 'application';
-          if (!TRACKER_KINDS.includes(kind)) bad('Kind application illa complaint irukkanum.');
+          if (!TRACKER_KINDS.includes(kind)) bad('Kind must be application or complaint.');
           fields.kind = kind;
         }
         if (!partial || has('title')) {
-          fields.title = stringField(body, 'title', { required: true, min: 2, max: 120, label: 'Tracker peru' });
+          fields.title = stringField(body, 'title', { required: true, min: 2, max: 120, label: 'Tracker name' });
         }
         if (has('service_slug')) {
           fields.service_slug = stringField(body, 'service_slug', { max: 100, label: 'Service' }) || null;
           if (fields.service_slug) await requireServiceSlug(fields.service_slug);
         } else if (!partial) fields.service_slug = null;
         if (!partial || has('office_name')) {
-          fields.office_name = stringField(body, 'office_name', { max: 80, label: 'Office / centre peru' }) || '';
+          fields.office_name = stringField(body, 'office_name', { max: 80, label: 'Office / centre name' }) || '';
         }
         if (!partial || has('district')) {
           fields.district = stringField(body, 'district', { max: 60, label: 'District' }) || '';
@@ -550,11 +558,11 @@ async function createServer(options = {}) {
         if (!partial || has('reference_no')) {
           fields.reference_no = stringField(body, 'reference_no', { max: 60, label: 'Receipt / reference number' }) || '';
         }
-        if (!partial || has('applied_on')) fields.applied_on = dateField(body, 'applied_on', 'Apply panna') || null;
+        if (!partial || has('applied_on')) fields.applied_on = dateField(body, 'applied_on', 'Applied') || null;
         if (!partial || has('followup_on')) fields.followup_on = dateField(body, 'followup_on', 'Follow-up') || null;
         if (!partial || has('status')) {
           const status = has('status') ? body.status : 'applied';
-          if (!TRACKER_STATUSES.includes(status)) bad('Status sari illa.');
+          if (!TRACKER_STATUSES.includes(status)) bad('The status is not valid.');
           fields.status = status;
         }
         if (!partial || has('notes')) {
@@ -565,7 +573,7 @@ async function createServer(options = {}) {
         }
         // Never store Aadhaar / PAN in a tracker — reject, do not redact.
         for (const key of ['title', 'reference_no', 'notes', 'event_note']) {
-          if (fields[key] && containsSecret(fields[key])) bad(SECRET_WARNING);
+          if (fields[key] && containsSecret(fields[key])) bad(SECRET_WARNING, 'secret_warning');
         }
         return fields;
       }
@@ -578,35 +586,35 @@ async function createServer(options = {}) {
 
       if (method === 'POST' && pathname === '/api/me/trackers') {
         if (!requireUser()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         const body = await jsonBody();
         const tracker = await db.createTracker(user.id, await trackerFields(body));
-        return sendJson(res, 201, { tracker, message: 'Tracker save aayidhu.' });
+        return sendJson(res, 201, { tracker, message: 'Tracker saved.' });
       }
 
       const trackerMatch = pathname.match(/^\/api\/me\/trackers\/([^/]+)$/);
       if (trackerMatch && method === 'GET') {
         if (!requireUser()) return;
         const tracker = await db.getTracker(user.id, param(trackerMatch), { withEvents: true });
-        if (!tracker) return sendJson(res, 404, { error: 'Indha tracker kedakala.' });
+        if (!tracker) return sendError(res, 404, 'not_found_tracker', 'This tracker was not found.');
         return sendJson(res, 200, { tracker });
       }
       if (trackerMatch && method === 'PATCH') {
         if (!requireUser()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         const body = await jsonBody();
         const fields = await trackerFields(body, { partial: true });
         const changeKeys = Object.keys(fields).filter((k) => k !== 'event_note');
-        if (changeKeys.length === 0) bad('Maathuradhu edhuvum illa.');
+        if (changeKeys.length === 0) bad('There is nothing to change.', 'nothing_to_change');
         const tracker = await db.updateTracker(user.id, param(trackerMatch), fields);
-        if (!tracker) return sendJson(res, 404, { error: 'Indha tracker kedakala.' });
+        if (!tracker) return sendError(res, 404, 'not_found_tracker', 'This tracker was not found.');
         return sendJson(res, 200, { tracker });
       }
       if (trackerMatch && method === 'DELETE') {
         if (!requireUser()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         if (!(await db.deleteTracker(user.id, param(trackerMatch)))) {
-          return sendJson(res, 404, { error: 'Indha tracker kedakala.' });
+          return sendError(res, 404, 'not_found_tracker', 'This tracker was not found.');
         }
         return sendJson(res, 200, { ok: true });
       }
@@ -637,34 +645,34 @@ async function createServer(options = {}) {
           fields.service_slug = stringField(body, 'service_slug',
             { required: !partial, max: 100, label: 'Service' }) || null;
           if (fields.service_slug) await requireServiceSlug(fields.service_slug);
-          if (!partial && !fields.service_slug) bad('Service select pannunga.');
+          if (!partial && !fields.service_slug) bad('Please select a service.');
         }
         if (!partial || has('district')) {
-          fields.district = stringField(body, 'district', { required: true, max: 60, label: 'District / oor' });
+          fields.district = stringField(body, 'district', { required: true, max: 60, label: 'District / town' });
         }
         if (!partial || has('office_label')) {
           fields.office_label = stringField(body, 'office_label', { max: 120, label: 'Centre / office' }) || '';
         }
         if (!partial || has('experience_type')) {
-          if (!EXPERIENCE_TYPES.includes(body.experience_type)) bad('Enna nadandhuchu-nu select pannunga.');
+          if (!EXPERIENCE_TYPES.includes(body.experience_type)) bad('Please select what happened.');
           fields.experience_type = body.experience_type;
         }
         if (!partial || has('days_taken')) {
           const value = body.days_taken;
           if (value === undefined || value === null || value === '') fields.days_taken = null;
           else if (!Number.isInteger(value) || value < 0 || value > 3650) {
-            bad('Evlo naal aachu-nu correct number type pannunga.');
+            bad('Please type a correct number of days.');
           } else fields.days_taken = value;
         }
         if (!partial || has('summary')) {
           fields.summary = stringField(body, 'summary',
-            { required: true, min: 3, max: 1000, label: 'Enna nadandhuchu' });
+            { required: true, min: 3, max: 1000, label: 'What happened' });
         }
         return fields;
       }
 
       if (method === 'POST' && pathname === '/api/reports') {
-        if (reportLimited()) return tooMany('Romba report anupiteenga. Oru nimisham wait pannunga.');
+        if (reportLimited()) return tooMany();
         const body = await jsonBody();
         const fields = await reportFields(body);
         // Guest or logged-in. Secrets in summary/office_label are redacted
@@ -681,7 +689,7 @@ async function createServer(options = {}) {
         const { reporter_name, reporter_email, ...safeReport } = report;
         return sendJson(res, 201, {
           report: safeReport,
-          message: 'Report anupiyachu. Check panna apram dhaan publish aagum.',
+          message: 'Report sent. It will be published after checking.',
         });
       }
 
@@ -705,47 +713,47 @@ async function createServer(options = {}) {
       const myReportMatch = pathname.match(/^\/api\/me\/reports\/([^/]+)$/);
       if (myReportMatch && method === 'PATCH') {
         if (!requireUser()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         const body = await jsonBody();
         const fields = await reportFields(body, { partial: true });
-        if (Object.keys(fields).length === 0) bad('Maathuradhu edhuvum illa.');
+        if (Object.keys(fields).length === 0) bad('There is nothing to change.', 'nothing_to_change');
         const report = await db.updateMyReport(user.id, param(myReportMatch), fields);
-        if (!report) return sendJson(res, 404, { error: 'Indha report kedakala.' });
+        if (!report) return sendError(res, 404, 'not_found_report', 'This report was not found.');
         const { reporter_name, reporter_email, ...safeReport } = report;
         return sendJson(res, 200, {
           report: safeReport,
-          message: 'Report maathiyachu. Thirumba check panna apram publish aagum.',
+          message: 'Report updated. It will be published after checking again.',
         });
       }
       if (myReportMatch && method === 'DELETE') {
         if (!requireUser()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         if (!(await db.deleteMyReport(user.id, param(myReportMatch)))) {
-          return sendJson(res, 404, { error: 'Indha report kedakala.' });
+          return sendError(res, 404, 'not_found_report', 'This report was not found.');
         }
         return sendJson(res, 200, { ok: true });
       }
 
       // ================= feedback / corrections =================
       if (method === 'POST' && pathname === '/api/feedback') {
-        if (feedbackLimited()) return tooMany('Romba feedback anupiteenga. Oru nimisham wait pannunga.');
+        if (feedbackLimited()) return tooMany();
         const body = await jsonBody();
         const kind = body.kind === undefined ? 'other' : body.kind;
-        if (!FEEDBACK_KINDS.includes(kind)) bad('Enna vishayam-nu select pannunga.');
+        if (!FEEDBACK_KINDS.includes(kind)) bad('Please select what this is about.');
         const message = stringField(body, 'message', { required: true, min: 3, max: 1000, label: 'Message' });
         const serviceSlug = stringField(body, 'service_slug', { max: 100, label: 'Service' }) || null;
         if (serviceSlug) await requireServiceSlug(serviceSlug);
         const reportId = stringField(body, 'report_id', { max: 100, label: 'Report' }) || null;
-        if (reportId && !(await db.getReportById(reportId))) bad('Indha report kedakala.');
+        if (reportId && !(await db.getReportById(reportId))) bad('This report was not found.', 'not_found_report');
         const contactEmail = stringField(body, 'contact_email', { max: 254, label: 'Email' }) || '';
-        if (contactEmail && !EMAIL_RE.test(contactEmail)) bad('Email sariya type pannunga, illa empty-a vidunga.');
+        if (contactEmail && !EMAIL_RE.test(contactEmail)) bad('Please type a correct email, or leave it empty.', 'email_invalid');
         const feedback = await db.insertFeedback({
           userId: user ? user.id : null, kind, serviceSlug, reportId, message, contactEmail,
         });
         const { user_id, contact_email, reporter_name, reporter_email, ...safeFeedback } = feedback;
         return sendJson(res, 201, {
           feedback: safeFeedback,
-          message: 'Feedback anupiyachu. Nandri! Check panni sari pannuvom.',
+          message: 'Feedback sent. Thank you! We will check and fix it.',
         });
       }
 
@@ -759,7 +767,7 @@ async function createServer(options = {}) {
       if (method === 'GET' && pathname === '/api/admin/reports') {
         if (!requireAdmin()) return;
         const status = (query.get('status') || 'all').trim();
-        if (status !== 'all' && !REPORT_STATUSES.includes(status)) bad('Status sari illa.');
+        if (status !== 'all' && !REPORT_STATUSES.includes(status)) bad('The status is not valid.');
         return sendJson(res, 200, await db.listReports({
           service: (query.get('service') || query.get('service_slug') || '').trim().slice(0, 100),
           district: (query.get('district') || '').trim().slice(0, 60),
@@ -774,18 +782,18 @@ async function createServer(options = {}) {
       const adminReportMatch = pathname.match(/^\/api\/admin\/reports\/([^/]+)$/);
       if (adminReportMatch && method === 'PATCH') {
         if (!requireAdmin()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         const body = await jsonBody();
-        if (!REPORT_STATUSES.includes(body.status)) bad('Status pending, approved, illa rejected irukkanum.');
+        if (!REPORT_STATUSES.includes(body.status)) bad('Status must be pending, approved or rejected.');
         const report = await db.setReportStatus(param(adminReportMatch), body.status);
-        if (!report) return sendJson(res, 404, { error: 'Indha report kedakala.' });
+        if (!report) return sendError(res, 404, 'not_found_report', 'This report was not found.');
         return sendJson(res, 200, { report });
       }
       if (adminReportMatch && method === 'DELETE') {
         if (!requireAdmin()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         if (!(await db.deleteReport(param(adminReportMatch)))) {
-          return sendJson(res, 404, { error: 'Indha report kedakala.' });
+          return sendError(res, 404, 'not_found_report', 'This report was not found.');
         }
         return sendJson(res, 200, { ok: true });
       }
@@ -803,20 +811,32 @@ async function createServer(options = {}) {
       const adminServiceMatch = pathname.match(/^\/api\/admin\/services\/([^/]+)$/);
       if (adminServiceMatch && method === 'PATCH') {
         if (!requireAdmin()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         const slug = param(adminServiceMatch);
         const current = await db.getServiceBySlug(slug, { includeInactive: true });
-        if (!current) return sendJson(res, 404, { error: 'Indha service kedakala.' });
+        if (!current) return sendError(res, 404, 'not_found_service', 'This service was not found.');
         const body = await jsonBody();
         const fields = {};
         if (body.fee_text !== undefined) {
-          fields.fee_text = stringField(body, 'fee_text', { max: 120, label: 'Official charge' }) || '';
+          fields.fee_text = stringField(body, 'fee_text', { max: 500, label: 'Official charge (English)' }) || '';
+        }
+        if (body.fee_text_en !== undefined) {
+          fields.fee_text_en = stringField(body, 'fee_text_en', { max: 500, label: 'Official charge (English)' }) || '';
+        }
+        if (body.fee_text_ta !== undefined) {
+          fields.fee_text_ta = stringField(body, 'fee_text_ta', { max: 500, label: 'Official charge (Tamil)' }) || '';
         }
         if (body.fee_source_url !== undefined) {
           fields.fee_source_url = urlField(body, 'fee_source_url', 'Charge source') || '';
         }
         if (body.days_text !== undefined) {
-          fields.days_text = stringField(body, 'days_text', { max: 120, label: 'Evlo naal' }) || '';
+          fields.days_text = stringField(body, 'days_text', { max: 500, label: 'How many days (English)' }) || '';
+        }
+        if (body.days_text_en !== undefined) {
+          fields.days_text_en = stringField(body, 'days_text_en', { max: 500, label: 'How many days (English)' }) || '';
+        }
+        if (body.days_text_ta !== undefined) {
+          fields.days_text_ta = stringField(body, 'days_text_ta', { max: 500, label: 'How many days (Tamil)' }) || '';
         }
         if (body.official_url !== undefined) {
           fields.official_url = urlField(body, 'official_url', 'Official site') || '';
@@ -827,13 +847,17 @@ async function createServer(options = {}) {
         if (body.is_active !== undefined) {
           if (typeof body.is_active === 'boolean') fields.is_active = body.is_active;
           else if (body.is_active === 0 || body.is_active === 1) fields.is_active = body.is_active === 1;
-          else bad('is_active true/false irukkanum.');
+          else bad('is_active must be true or false.');
         }
-        if (Object.keys(fields).length === 0) bad('Maathuradhu edhuvum illa.');
+        if (Object.keys(fields).length === 0) bad('There is nothing to change.', 'nothing_to_change');
         // A charge change must carry its source in the same request —
         // never present an unsourced charge as official.
-        if (fields.fee_text !== undefined && fields.fee_text !== current.fee_text && !fields.fee_source_url) {
-          bad('Charge maathina, charge source link-um kandippa venum.');
+        const feeChanged =
+          (fields.fee_text !== undefined && fields.fee_text !== current.fee_text_en) ||
+          (fields.fee_text_en !== undefined && fields.fee_text_en !== current.fee_text_en) ||
+          (fields.fee_text_ta !== undefined && fields.fee_text_ta !== current.fee_text_ta);
+        if (feeChanged && !fields.fee_source_url) {
+          bad('If you change the charge, the charge source link is required.', 'fee_source_required');
         }
         const service = await db.updateServiceAdmin(slug, fields);
         return sendJson(res, 200, { service });
@@ -842,7 +866,7 @@ async function createServer(options = {}) {
       if (method === 'GET' && pathname === '/api/admin/feedback') {
         if (!requireAdmin()) return;
         const status = (query.get('status') || 'all').trim();
-        if (status !== 'all' && !FEEDBACK_STATUSES.includes(status)) bad('Status sari illa.');
+        if (status !== 'all' && !FEEDBACK_STATUSES.includes(status)) bad('The status is not valid.');
         return sendJson(res, 200, await db.listFeedback({
           status: status === 'all' ? '' : status,
           page: query.get('page'), limit: query.get('limit') || 50,
@@ -852,18 +876,18 @@ async function createServer(options = {}) {
       const adminFeedbackMatch = pathname.match(/^\/api\/admin\/feedback\/([^/]+)$/);
       if (adminFeedbackMatch && method === 'PATCH') {
         if (!requireAdmin()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         const body = await jsonBody();
-        if (!FEEDBACK_STATUSES.includes(body.status)) bad('Status new, read, illa resolved irukkanum.');
+        if (!FEEDBACK_STATUSES.includes(body.status)) bad('Status must be new, read or resolved.');
         const feedback = await db.setFeedbackStatus(param(adminFeedbackMatch), body.status);
-        if (!feedback) return sendJson(res, 404, { error: 'Indha feedback kedakala.' });
+        if (!feedback) return sendError(res, 404, 'not_found_feedback', 'This feedback was not found.');
         return sendJson(res, 200, { feedback });
       }
       if (adminFeedbackMatch && method === 'DELETE') {
         if (!requireAdmin()) return;
-        if (writeLimited()) return tooMany('Romba request. Oru nimisham wait pannunga.');
+        if (writeLimited()) return tooMany();
         if (!(await db.deleteFeedback(param(adminFeedbackMatch)))) {
-          return sendJson(res, 404, { error: 'Indha feedback kedakala.' });
+          return sendError(res, 404, 'not_found_feedback', 'This feedback was not found.');
         }
         return sendJson(res, 200, { ok: true });
       }
@@ -879,12 +903,15 @@ async function createServer(options = {}) {
         return sendJson(res, 200, await db.adminStats());
       }
 
-      return sendJson(res, 404, { error: 'Indha page illa.' });
+      return sendError(res, 404, 'not_found_page', 'This page does not exist.');
     } catch (err) {
       const status = err.status || 500;
       if (status === 500) console.error('Server error:', err.message);
       if (!res.headersSent) {
-        sendJson(res, status, { error: status === 500 ? 'Server-la problem. Konjam wait panni try pannunga.' : err.message });
+        sendJson(res, status, {
+          error: status === 500 ? 'There is a server problem. Please wait a little and try again.' : err.message,
+          code: status === 500 ? 'server_error' : (err.code || 'validation'),
+        });
       } else {
         res.end();
       }
@@ -910,14 +937,14 @@ if (require.main === module) {
     } catch (err) {
       // Never print the connection string or password. Code only.
       const code = /^[A-Za-z0-9_]+$/.test(err.code || '') ? ` (${err.code})` : '';
-      console.error(`SevaiReady start aagala${code}: database connection check pannunga.`);
-      console.error('DATABASE_URL set panni irundha, Neon pooled connection string correct-a,');
-      console.error('host env-la paste panniyacha nu check pannunga. Local run-na DATABASE_URL remove pannunga.');
+      console.error(`SevaiReady could not start${code}: please check the database connection.`);
+      console.error('If DATABASE_URL is set, check the Neon pooled connection string is correct');
+      console.error('and pasted into the host environment. For a local run, remove DATABASE_URL.');
       process.exit(1);
     }
     server.on('error', (err) => {
       if (err.code === 'EADDRINUSE') {
-        console.error(`Port ${port} already use-la irukku. Vera port use pannunga, e.g. PORT=4175 node server.js`);
+        console.error(`Port ${port} is already in use. Use another port, e.g. PORT=4175 node server.js`);
         process.exit(1);
       }
       throw err;

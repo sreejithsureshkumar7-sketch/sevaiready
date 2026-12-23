@@ -108,14 +108,15 @@ test('postgres: health dbMode postgres, catalogue 18 seeds, samples off (approve
   assert.equal(health.json.ok, true);
   assert.equal(health.json.app, 'SevaiReady');
   assert.equal(health.json.dbMode, 'postgres');
-  assert.equal(health.json.schemaVersion, 2);
+  assert.equal(health.json.schemaVersion, 3);
 
   const services = await get('/api/services');
   assert.equal(services.status, 200);
   assert.equal(services.json.total, 18);
   assert.equal(new Set(services.json.services.map((s) => s.slug)).size, 18, 'slugs unique');
   for (const s of services.json.services) {
-    assert.ok(s.title_ta && s.title_tanglish && s.title_en, `${s.slug} 3-language titles`);
+    assert.ok(s.title_ta && s.title_en && !('title_tanglish' in s), `${s.slug} English+Tamil titles only`);
+    assert.ok(s.fee_text_en && s.fee_text_ta, `${s.slug} fee in English+Tamil`);
     assert.ok(s.fee_text, `${s.slug} fee_text present`);
     assert.match(s.fee_source_url, /^https:\/\//, `${s.slug} fee source`);
     assert.equal(s.is_active, true);
@@ -146,7 +147,7 @@ test('postgres: health dbMode postgres, catalogue 18 seeds, samples off (approve
   assert.equal(adminStats.json.reports, 0);
 });
 
-test('postgres: search Tanglish varumaanam, Tamil and English', async () => {
+test('postgres: search English, Tamil and hidden transliterated keyword', async () => {
   const cases = [
     ['varumaanam', 'income-certificate'],
     ['வருமானம்', 'income-certificate'],
@@ -172,6 +173,7 @@ test('postgres: register, duplicate 409, wrong login 401, login + me', async () 
   const reg = await post('/api/auth/register',
     { name: 'Pg User A', email: A.email, password: A.password, lang_pref: 'tanglish' });
   assert.equal(reg.status, 201);
+  assert.equal(reg.json.user.lang_pref, 'en', 'legacy Tanglish preference migrates to English');
   assert.equal(reg.json.user.email, A.email);
   assert.equal(reg.json.user.role, 'user');
   assert.ok(!('password_hash' in reg.json.user) && !('password' in reg.json.user));

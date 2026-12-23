@@ -1,13 +1,13 @@
 # SevaiReady by CodeQor — UI/UX Design Specification
 
 **Product:** SevaiReady by CodeQor  
-**Tagline:** “Sevai centre ku poradhukku munnaadi, ready-a po.”  
+**Tagline:** “Before you go to the service centre, go ready.” / “சேவை மையத்துக்குச் செல்வதற்கு முன், தயாராகச் செல்லுங்கள்.”  
 **Owner:** Sreejith  
 **Prepared by:** UI/UX Designer Team, Full Stack Developer Company Team  
 **Status:** Design-first specification. Frontend must build to this document. Complete project — no prototype, no placeholder screens, no dead buttons.  
 **Audience:** Common people in Tamil Nadu — workers, homemakers, elderly people, farmers, parents, shopkeepers — including low-literacy users and users whose family member reads the screen aloud for them.
 
-> **What SevaiReady is:** Before going to an e-Sevai / CSC / government office, a person searches a service in Tamil / Tanglish / English, sees exactly which documents to carry (tickable checklist), the official charge with its source and verified date, where and how to apply, the steps, common rejection reasons, and red flags if extra money is asked. They can print/share the checklist, save it (login), track their application with follow-up dates, and read/write community experience reports (admin-moderated, clearly “user-reported, unverified”).
+> **What SevaiReady is:** Before going to an e-Sevai / CSC / government office, a person searches a service in English or Tamil, sees exactly which documents to carry (tickable checklist), the official charge with its source and verified date, where and how to apply, the steps, common rejection reasons, and red flags if extra money is asked. They can print/share the checklist, save it (login), track their application with follow-up dates, and read/write community experience reports (admin-moderated, clearly “user-reported, unverified”).
 >
 > **What SevaiReady is NOT:** Not a government website. No application submission. No payments. No collection of Aadhaar, PAN, OTP, bank, or card details — anywhere, ever. Official application always happens only on the official government site or at the centre, via the official link shown.
 
@@ -33,28 +33,74 @@ Warm paper background, deep green primary (trust, “ready / go”), dark saffro
 
 ---
 
-## 2. Language Toggle — தமிழ் / Tanglish / English
+## 2. Language Toggle — English | தமிழ் only (owner instruction, 23 Dec 2026 night)
+
+> **Supersedes every Tanglish reference in §1 and §3–§14.** Owner
+> instruction: full English and Tamil only — no Tanglish, no other
+> language. Tanglish examples in the older wireframes/copy tables below
+> are historical and must not be built. Button sizes are unchanged
+> (§14.0: primary 46px, chips/language/back/nav 44px, inputs 48px).
 
 ### 2.1 Control
-- A segmented control with three worded options, always visible in the header (mobile: directly under the logo row; desktop: top-right):
-  `தமிழ் | Tanglish | English`
-- Each option is a real `<button>` (or radio group), min height **52px**, selected option filled primary green with white text **and** a ✓ mark + `aria-pressed="true"` (not colour alone).
-- Label above/beside it, in all three languages at once so a lost user can find it: “மொழி / Mozhi / Language”.
+- A segmented control with exactly two worded options, always visible in
+  the header and repeated in the footer:
+  `English | தமிழ்`
+- Each option is a real `<button>`, min height **44px** (§14.0), selected
+  option filled primary green with white text **and** a ✓ mark +
+  `aria-pressed="true"` (not colour alone).
+- Label beside it in both languages so a lost user can find it:
+  “Language / மொழி”.
+- The same two options appear as radio choices on Register and Account.
+  There is no Tanglish option anywhere.
 
 ### 2.2 Behaviour
-- **Default for a first visit: Tanglish** (matches how the target users type/search), with Tamil script service names also shown on cards. If the browser language is `ta`, default to தமிழ். Never default by guessing location.
-- Switching language **re-renders all UI text immediately, in place** — same screen, same scroll position, same ticked checkboxes, same typed search text. It must never navigate home or clear a form.
-- **Persistence:** choice saved in `localStorage` (`sevaiready.lang`) for guests; for logged-in users also saved to the account profile and applied on next login on any device. Account choice wins over device choice at login.
-- `<html lang>` updates: `ta` for தமிழ், `ta-Latn` for Tanglish, `en` for English (screen readers + read-aloud voice selection depend on this).
-- **Search works in all three regardless of UI language:** typing “income certificate”, “varumaanam”, or “வருமானம்” finds the same service. Search input placeholder shows all three examples (see §5.1).
-- Service names always show **primary name in chosen language + the other script small below** (e.g. Tanglish UI: “Varumaanam Certificate” / small “வருமானச் சான்றிதழ் · Income Certificate”). Document names follow the same rule.
-- Dates: `23 Dec 2026` format in all languages (day-month-year, month as short word) — never `12/23/2026`. Money: `₹60` with the word beside it (“Official charge: ₹60”), Indian digit grouping for ≥ ₹1,000 (`₹1,000`).
-- Read-aloud uses the voice matching the chosen language (`ta-IN` for தமிழ் and Tanglish — Tanglish text is read as Tamil words; if no Tamil voice exists on the device, show the honest message in §5.3, do not silently read in an English voice mangling Tamil).
+- **Default for a first visit:** Tamil (தமிழ்) when the browser language
+  is `ta`, otherwise English. Never default by guessing location.
+- **Remembered choice:** the choice is saved in `localStorage`
+  (`sevaiready_lang`) for guests and to the account profile for
+  logged-in users, and is applied on the next visit/login on any
+  device. Account choice wins over device choice at login.
+- **Legacy migration:** a previously remembered Tanglish choice
+  (device or account) is migrated to English, because those users were
+  reading Roman script; they can switch to தமிழ் in one tap. The
+  migrated value is written back so Tanglish never reappears.
+- Switching language **re-renders all UI text immediately, in place** —
+  same screen, same scroll position, same ticked checkboxes, same typed
+  search text. It must never navigate home or clear a form.
+- `<html lang>` updates: `en` for English, `ta` for தமிழ் (screen
+  readers + read-aloud voice selection depend on this).
+- **Every user-visible string is full English in English mode and
+  proper Tamil script in Tamil mode** — screens, buttons, forms,
+  errors, loading/offline/boot text, trust pages, feedback, tracker,
+  admin labels, share/print text, page titles and meta. Proper nouns
+  and official terms (SevaiReady, CodeQor, e-Sevai, Aadhaar, PAN, OTP,
+  WhatsApp, Google Maps) stay as names. Colloquial spoken-Tamil
+  spellings and English loanwords with a clear Tamil word (centre,
+  paper, charge, login, save, link, install) are not used in Tamil
+  mode. The not-a-government-website line appears in both languages.
+- **Search works in English and Tamil script under either UI
+  language:** typing “income certificate” or “வருமானம்” finds the same
+  service. Transliterated words may exist **only** as hidden search
+  keywords in the catalogue data — they are never displayed, never in
+  a placeholder, and never a language option.
+- Service/document names show the **selected language as the main name
+  and the other language small below** (English mode: “Income
+  Certificate” / small “வருமானச் சான்றிதழ்”; Tamil mode the reverse).
+- Dates: `23 Dec 2026` in English, `23 டிசம்பர் 2026` in Tamil —
+  never `12/23/2026`. Money: `₹60` with the word beside it, Indian
+  digit grouping for ≥ ₹1,000 (`₹1,000`).
+- Read-aloud follows the selected language: English voice (`en-IN`)
+  for English, Tamil voice (`ta-IN`) for தமிழ். If the device has no
+  Tamil voice, show the honest message in the selected language; never
+  read Tamil text in an English voice.
 
 ### 2.3 Translation rule for Frontend/Backend
-Every user-visible string exists in all three languages before release — no English-only fallback strings in production UI. Missing translation = bug, listed in Testing checklist (§12).
-
----
+Every user-visible string exists in both languages before release — no
+English-only or Tamil-only fallback strings in production UI, and no
+Tanglish string anywhere user-visible. Server errors carry a stable
+error code; the frontend shows the message in the selected language.
+Missing translation = bug, caught by the automated language audit
+test (key completeness + no Tanglish toggle/display strings).
 
 ## 3. Information Architecture & Navigation
 
@@ -772,3 +818,27 @@ perusa iruku" (in SevaiReady only, all buttons are too big). Redesign:
   area errors; no centre names hard-coded anywhere.
 - Manifest/icons/sw/robots/sitemap served; sw never caches `/api/auth`,
   `/api/me`, `/api/admin`; WhatsApp text reflects current ticks.
+
+---
+
+## 15. Language-Only Change (23 Dec 2026 night — Owner: English and Tamil only)
+
+UI/UX Designer Team brief, before Frontend/Backend/Database/Testing:
+- Switcher is `English | தமிழ்` only (§2.1), remembered on device and
+  account (§2.2); legacy Tanglish preference migrates to English.
+- **Change ONLY language.** Layout, colours, icons, flows and the
+  normal button sizes from §14.0 (primary 46px etc.) do not change.
+- All 18 services are fully English + Tamil: titles, who, documents,
+  steps, mistakes, charges and source labels. No fee is invented or
+  changed; amounts, sources and checked dates stay exactly as verified.
+- Catalogue content must reach the production database on deploy:
+  a one-time, version-gated catalogue sync updates existing service
+  rows (and their documents/steps/mistakes) with the new English/Tamil
+  content, inserts any missing service, and never touches user data
+  (accounts, checklists, trackers, reports, feedback). Schema change
+  is additive only (new `*_en` / `*_ta` charge/days/source columns);
+  rolling back to the previous code remains safe.
+- Acceptance: automated language audit (both languages complete, no
+  Tanglish toggle or display strings), full test suite green on
+  SQLite + Postgres (pg-mem), and a local production smoke check in
+  both languages (health, 18 services, English search, Tamil search).

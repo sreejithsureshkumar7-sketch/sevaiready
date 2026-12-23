@@ -1,18 +1,19 @@
 # SevaiReady by CodeQor
 
-**"Sevai centre ku poradhukku munnaadi, ready-a po."**
-(Before you go to the sevai centre, go ready.)
+**"Before you go to the service centre, go ready."**
+**"சேவை மையத்துக்குச் செல்வதற்கு முன், தயாராகச் செல்லுங்கள்."**
 
 **Complete project. Live at https://sevaiready-codeqor.onrender.com
 (deployed by Sreejith himself, 23 Dec 2026, Render free + Neon free
-Postgres). v1.1.0 real-world upgrade below is local only — redeploy
-needs Sreejith's approval; nothing here pushes/deploys by itself.**
+Postgres). v1.2.0 English/Tamil-only language update below is local
+only — redeploy needs Sreejith's approval; nothing here
+pushes/deploys by itself.**
 
 Built 23 December 2026 by Sreejith's Full Stack Developer Company Team
 (Manager: Muse; Project Manager, UI/UX Designer, Frontend, Backend,
 Database, Developer and Testing teams). This is the company's second
 project, after OfferCheck.
-Owner corrections applied: "Prototype vadam complete project" (complete
+Owner corrections applied: no prototype, complete project only (complete
 project only, no prototype) and UI/UX Designer team designs first,
 Frontend builds to that design (see DESIGN.md).
 
@@ -106,8 +107,8 @@ amount is asked because they do not know the official rate.**
 ### UI/UX Designer Team (designed first — DESIGN.md)
 - Full design specification before any code: principles (guest-first,
   max 3 taps to a checklist, icon + word never icon-only, ≥52px tap
-  targets, 20px body text), language system (தமிழ் / Tanglish /
-  English), information architecture for 20 screens, user flows,
+  targets, 20px body text), language system (English | தமிழ் only,
+  §2/§15), information architecture for 20 screens, user flows,
   text wireframes per screen, colour system with computed WCAG AA
   contrast ratios, typography/spacing/radius/shadow tokens, component
   specs, responsive breakpoints 360→1280, accessibility + print rules,
@@ -119,13 +120,15 @@ amount is asked because they do not know the official rate.**
 - Guest-first SPA: home/search, service list, service detail with
   tickable document checklist (ticks persist on-device for guests),
   official-charge card with source link + checked date, red-flag card
-  ("Extra panam ketta?"), steps, common rejection reasons, where/how
+  ("Asked for extra money?"), steps, common rejection reasons, where/how
   with official link, community reports preview, disclaimer.
-- Trilingual UI (தமிழ் / Tanglish / English) switching in place,
-  persisted per device and per account; search works in all three
-  scripts under any UI language.
-- Read aloud (speech synthesis, Tamil voice when available, honest
-  message when not), Share (native share sheet / copy fallback),
+- Bilingual UI (English | தமிழ் only) switching in place, remembered
+  per device and per account; search works in English and Tamil
+  script under either UI language (transliterated words exist only
+  as hidden search keywords, never displayed).
+- Read aloud (speech synthesis in the selected language, honest
+  message when that voice is not available), Share (native share
+  sheet / copy fallback),
   Print checklist (print stylesheet, one A4 sheet with ticks, charge,
   source, red-flag line, disclaimer).
 - Auth screens with return-to (login asked only at save/track/report,
@@ -179,8 +182,8 @@ amount is asked because they do not know the official rate.**
 ### Developer Team (lib/catalog.js + integration)
 - Catalog of **18 Tamil Nadu services in 5 categories** (Certificates
   4, ID & Ration 8, Driving Licence 3, Land & Home 1, Complaints &
-  Help 2), each with Tamil/Tanglish/English titles, keywords for
-  trilingual search, who/where guidance, ordered documents with
+  Help 2), each with English and Tamil titles, hidden keywords for
+  search, who/where guidance, ordered documents with
   mandatory flags, ordered steps, common mistakes, fee text,
   fee source URL, official URL, source note and last-verified date
   (2026-12-23). Fees are stated only where an official source states
@@ -188,11 +191,11 @@ amount is asked because they do not know the official rate.**
   charges, Protean PAN charges, Parivahan licence fees); otherwise
   the fee text honestly tells the user to confirm on the official
   site/office and take a receipt — never a guessed charge.
-- Trilingual search: exact/LIKE matching plus a token-prefix fallback
-  (typing வருமானம் finds the வருமான keyword; multi-word queries match
-  non-adjacently), with Tanglish doubled-vowel normalisation
-  ("varumaanam" and "varumanam" both find Income Certificate — fixed
-  by Testing/Developer integration, see Tests).
+- Search: exact/LIKE matching plus a token-prefix fallback (typing
+  வருமானம் finds the வருமான keyword; multi-word queries match
+  non-adjacently), with doubled-vowel normalisation for the hidden
+  transliterated keywords ("varumaanam" and "varumanam" both find
+  Income Certificate; the words themselves are never displayed).
 
 ### Testing Team (test/api.test.js)
 - 28 automated tests, all passing (details below), plus a manual
@@ -200,8 +203,8 @@ amount is asked because they do not know the official rate.**
 
 ## v1.1.0 real-world upgrade (23 Dec 2026 evening)
 
-Owner: "Ippa ready panna rendu application vanthu real world use
-pannura maari maathu" + "SevaiReady mattum buttons ellam perusa iruku".
+Owner asked for a real-world-ready app and said SevaiReady's buttons
+were all too big.
 UI/UX Designer first (DESIGN.md §14), then Frontend/Backend/Database,
 then Testing. No new paid/API-key service; DB change is one additive
 table (schema v2), existing Neon data + 18-service catalogue untouched.
@@ -213,12 +216,13 @@ table (schema v2), existing Neon data + 18-service catalogue untouched.
   mobile. Six service actions now take ~154px height on a 390px phone
   instead of ~380px stacked. Accessibility kept: ≥44px targets,
   worded labels, focus ring, contrast unchanged.
-- **First open:** static boot splash with "First open konjam time
-  aagum" (Render free sleep) + not-government line before JS loads;
+- **First open:** static boot splash with a first-open wait message
+  (Render free sleep) + not-government line in English and Tamil
+  before JS loads;
   trust strip on home (not government / no payment / never ask
   Aadhaar-OTP / no login to browse); loading states carry the wake-up
   hint; offline errors say so plainly with retry.
-- **Trust pages:** `#/privacy`, `#/terms`, `#/about` (CodeQor) in all
+- **Trust pages:** `#/privacy`, `#/terms`, `#/about` (CodeQor) in English and Tamil
   3 languages, linked from footer/help. No invented contact email —
   contact is the in-app feedback form.
 - **Feedback/correction (real, moderated):** `#/feedback` guest or
@@ -246,9 +250,56 @@ table (schema v2), existing Neon data + 18-service catalogue untouched.
   (60/min) and feedback (30/min) with `Retry-After`, existing auth/
   write limits, 32 KB body cap and static allowlist kept.
 - **Fee freshness:** charge card keeps amount + source + checked
-  date, and warns "charge maaralam, official site-la check pannunga"
-  when the checked date is over 90 days old. No fee was changed or
+  date, and warns that charges can change when the checked date is
+  over 90 days old. No fee was changed or
   invented in this upgrade.
+
+## v1.2.0 English/Tamil-only language update (23 Dec 2026 night)
+
+Owner instruction: full English and Tamil only, no Tanglish, no other
+language. Change ONLY language — normal button sizes (46px primary
+etc.), layout, flows and fees are unchanged. UI/UX brief first
+(DESIGN.md §2 + §15), then Frontend/Backend/Database, then Testing.
+
+- **Switcher:** `English | தமிழ்` only (header, footer, Register,
+  Account), remembered on the device and the account. First visit:
+  Tamil when the browser language is Tamil, otherwise English. A
+  previously remembered Tanglish choice migrates to English (those
+  users were reading Roman script) and is written back.
+- **Every user-visible string** is full English in English mode and
+  proper Tamil script in Tamil mode: screens, buttons, forms, server
+  errors (stable error codes, shown in the selected language),
+  loading/offline/boot, trust pages, feedback, tracker, admin
+  labels, share/print text, page titles and meta. Proper nouns and
+  official terms (SevaiReady, CodeQor, e-Sevai, Aadhaar, PAN, OTP,
+  WhatsApp, Google Maps, literal portal labels) stay as names. The
+  not-a-government-website line is in both languages.
+- **All 18 services** are fully English + Tamil: titles, who,
+  documents, steps, mistakes, charges, days and source labels
+  (new additive `fee_text_en/ta`, `days_text_en/ta`,
+  `source_note_en/ta` columns; schema v3). **No fee was invented or
+  changed** — amounts, sources and checked dates are identical.
+- **Search** works in English and Tamil script under either UI
+  language. Transliterated words remain **only as hidden search
+  keywords** in the catalogue data — never displayed, never a
+  placeholder, never a language option. Read-aloud follows the
+  selected language, with an honest message when that voice is
+  missing.
+- **Production catalogue sync:** on first boot of this build, a
+  one-time version-gated sync (schema v3, single transaction)
+  updates existing service rows and their documents/steps/mistakes
+  with the new English/Tamil content, inserts any missing service,
+  preserves each service's active/hidden state, and never touches
+  user data (accounts, checklists, trackers, reports, feedback;
+  only a legacy language-preference value migrates to English).
+  Later restarts never overwrite admin edits. Schema change is
+  additive only, so rolling back to the previous code is safe (it
+  would show the English text stored in the legacy columns).
+- **Audit:** `test/language.test.js` checks key completeness for
+  every UI/trust/status string, English/Tamil script rules, no
+  Tanglish toggle or display strings, catalogue completeness with
+  identical fee amounts in both languages, and old-database
+  migration on SQLite and Postgres (pg-mem) with user data intact.
 
 ## Architecture
 
@@ -268,7 +319,7 @@ common-people-project/
   render.yaml        Deploy — Render Blueprint (free, sevaiready-codeqor)
   Dockerfile         Deploy — Node 24 Alpine, non-root, port 4174
   .dockerignore      data/, *.db*, .env, node_modules/, test/
-  DEPLOY.md          Deploy — Tanglish guide (Neon + Render, owner steps)
+  DEPLOY.md          Deploy — English guide (Neon + Render, owner steps)
   .env.example       Configuration template (no real secrets)
   .gitignore         data/, *.db*, node_modules/, .env
   data/app.db        Runtime SQLite database (gitignored, created on start)
@@ -282,15 +333,19 @@ hosting sleep/restart), **unset = local SQLite file** (dev/test).
 `GET /api/health` reports which one is live as `dbMode`
 (`"postgres"` / `"sqlite"`).
 
-## Database schema summary (v1)
+## Database schema summary (v3)
 
 - `users(id, name, email UNIQUE, password_hash, role user|admin, lang_pref, created_at)`
 - `sessions(id, user_id FK, token_hash UNIQUE, created_at, expires_at)`
-- `services(id, slug UNIQUE, category, title_ta/tanglish/en, keywords,
-  who_ta/en, where_ta/en, fee_text, fee_source_url, days_text,
-  official_url, source_note, last_verified_at, is_active, sort_order, …)`
-- `service_documents(id, service_id FK, name_ta/tanglish/en, note_*, is_mandatory, sort_order)`
-- `service_steps(id, service_id FK, text_ta/tanglish/en, sort_order)`
+- `services(id, slug UNIQUE, category, title_ta/en, keywords,
+  who_ta/en, where_ta/en, fee_text_en/ta, fee_source_url,
+  days_text_en/ta, official_url, source_note_en/ta,
+  last_verified_at, is_active, sort_order, …)` (legacy `*_tanglish`
+  columns remain for compatibility, filled with the English text;
+  never displayed)
+- `service_documents(id, service_id FK, name_ta/en, note_ta/en,
+  is_mandatory, sort_order)`
+- `service_steps(id, service_id FK, text_ta/en, sort_order)`
 - `service_mistakes(id, service_id FK, text_ta/en, sort_order)`
 - `saved_checklists(id, user_id FK, service_slug, title_snapshot, items_json, …)`
 - `trackers(id, user_id FK, kind application|complaint, title,
@@ -345,14 +400,14 @@ Optional config: copy `.env.example` to `.env` and set your own values:
 npm test
 ```
 
-Result on 23 Dec 2026 (v1.1.0): **46 tests, 46 pass, 0 fail** (34 SQLite/API + 12 Postgres pg-mem).
-(`node --test test/api.test.js` — ephemeral port, in-memory DB via
+Result on 23 Dec 2026 (v1.2.0): **52 tests, 52 pass, 0 fail** (SQLite/API + Postgres pg-mem + language audit/migration).
+(`node --test test/api.test.js test/postgres.test.js test/language.test.js` — ephemeral port, in-memory DB via
 `createServer` options, random test passwords, admin via options, no
 real personal data.)
 
 Covered: health + security headers; static allowlist + traversal 404;
 catalog seed 18 services / 5 categories with every fee sourced;
-search in Tanglish + Tamil + English; category filter and
+search in English + Tamil (+ hidden transliterated keywords);
 category+search; service detail documents/steps/mistakes ordered with
 fee source for all 18 services; public stats; guest report redaction
 (phone/email/Aadhaar-like/PAN stripped) + pending not public; report
@@ -376,33 +431,33 @@ persistence across a real server restart with a file database in a
 temp directory.
 
 **Bug found and fixed by Testing + Developer integration:** searching
-the Tanglish spelling "varumaanam" (the exact spelling in DESIGN.md's
-search placeholder) returned 0 services, because the catalog keyword
+the transliterated spelling "varumaanam" returned 0 services, because
+the catalog keyword
 is "varumanam". Fixed in `lib/db.js` search: the token-prefix fallback
 now collapses doubled vowels (aa/ee/oo) on both the query and catalog
 words, so "varumaanam"/"varumanam" and "saathi"/"sathi" spellings all
 find their service. No test was weakened; the suite went 27/28 →
 28/28.
 
-Manual smoke test also passed: `SEED_SAMPLE_DATA=true PORT=4174 node
-server.js`, then `GET /` → 200 HTML, `GET /api/health` →
-`{"ok":true,"app":"SevaiReady","schemaVersion":1,…}`,
-`GET /api/services` → 18 services, `GET /api/services?q=varumaanam` →
-1 (income-certificate), `GET /api/stats` → 18 services / 5 categories /
-2 approved sample reports; clean shutdown, and the smoke database was
-deleted afterwards (`data/` left empty, no committed DB).
+Manual smoke test also passed (v1.2.0, both languages): temporary
+SQLite database, `GET /` → 200 HTML with the English + Tamil boot
+message, `GET /api/health` → version 1.2.0, schemaVersion 3,
+`GET /api/services` → 18 services, English search
+`q=income certificate` and Tamil search `q=வருமானம்` both find
+income-certificate (hidden keyword `q=varumaanam` also still works);
+clean shutdown, smoke database deleted afterwards.
 
-## Deploy (live; v1.1.0 redeploy = owner approval next)
+## Deploy (live; v1.2.0 redeploy = owner approval next)
 
 SevaiReady went live 23 Dec 2026 on the Render free + Neon free
 Postgres route, deployed by Sreejith himself:
-https://sevaiready-codeqor.onrender.com. The v1.1.0 upgrade in this
-repo/ZIP is **not deployed yet** — Sreejith approves and redeploys
+https://sevaiready-codeqor.onrender.com. The v1.2.0 language update
+in this repo/ZIP is **not deployed yet** — Sreejith approves and redeploys
 (push + Render deploy on his own system), then phone-checks. The
-schema v2 feedback table is additive (`CREATE TABLE IF NOT EXISTS`),
-so the existing Neon database and 18-service catalogue keep working;
-rolling back to the old code is safe (it ignores the new table).
-Full Tanglish walkthrough: **DEPLOY.md**.
+schema v3 change is additive columns plus the one-time catalogue
+sync described above, so the existing Neon database and user data
+keep working; rolling back to the old code is safe.
+Full walkthrough: **DEPLOY.md**.
 
 - **Route:** Render free web service (`render.yaml` Blueprint,
   service `sevaiready-codeqor`, `npm ci --omit=dev`, `npm start`,
@@ -429,8 +484,8 @@ Full Tanglish walkthrough: **DEPLOY.md**.
   free sleeps after ~15 min idle, first open ~1 min. ₹0 — if a card
   is asked for, stop.
 - **After deploy, verify before claiming live:** `/api/health`
-  shows `dbMode: "postgres"`, homepage loads, search `varumaanam`
-  finds Income Certificate, register/login, save a checklist,
+  shows `dbMode: "postgres"`, homepage loads, search `income certificate` and `வருமானம்`
+  find Income Certificate, register/login, save a checklist,
   tracker add/update, report + admin approve, data still there
   after a sleep — then Sreejith's phone checklist in DEPLOY.md.
 - Still open at launch: re-verify every catalog fee/document list
@@ -470,8 +525,9 @@ Full Tanglish walkthrough: **DEPLOY.md**.
 
 ## Next decision for Sreejith
 
-Approve the v1.1.0 redeploy (push + Render deploy, his own system),
-then phone-check: button size feel, first-open wait, install/offline,
+Approve the v1.2.0 redeploy (push + Render deploy, his own system),
+then phone-check: English | தமிழ் switcher and remembered choice,
+search in English and Tamil, button size feel, install/offline,
 feedback submit + admin queue, centre finder Maps link. Optional
 later: a public contact email for the About page, verified helpline
 numbers, forgot-password email (needs a mail provider decision).

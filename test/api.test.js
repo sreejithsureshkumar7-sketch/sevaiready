@@ -148,7 +148,8 @@ test('catalog seed: 18 services, 5 categories, every fee sourced', async () => {
   const slugs = new Set(r.json.services.map((s) => s.slug));
   assert.equal(slugs.size, 18, 'slugs unique');
   for (const s of r.json.services) {
-    assert.ok(s.title_ta && s.title_tanglish && s.title_en, `${s.slug} has 3-language titles`);
+    assert.ok(s.title_ta && s.title_en && !('title_tanglish' in s), `${s.slug} has English+Tamil titles only`);
+    assert.ok(s.fee_text_en && s.fee_text_ta && s.days_text_en && s.days_text_ta, `${s.slug} fee/days in English+Tamil`);
     assert.ok(s.fee_text, `${s.slug} fee_text present (never blank)`);
     assert.match(s.fee_source_url, /^https:\/\//, `${s.slug} fee_source_url is an https source`);
     assert.match(s.official_url, /^https:\/\//, `${s.slug} official_url present`);
@@ -166,13 +167,13 @@ test('catalog seed: 18 services, 5 categories, every fee sourced', async () => {
   });
   assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), 18);
   for (const c of cats.json.categories) {
-    assert.ok(c.label_ta && c.label_tanglish && c.label_en, `${c.slug} 3-language labels`);
+    assert.ok(c.label_ta && c.label_en && !('label_tanglish' in c), `${c.slug} English+Tamil labels only`);
   }
 });
 
-test('search works in Tanglish, Tamil and English', async () => {
+test('search works in English and Tamil (transliterated hidden keywords still match)', async () => {
   const cases = [
-    ['varumaanam', 'income-certificate'],       // Tanglish as in DESIGN placeholder
+    ['varumaanam', 'income-certificate'],       // hidden transliterated keyword, never displayed
     ['varumanam', 'income-certificate'],
     ['வருமானம்', 'income-certificate'],          // Tamil script
     ['income certificate', 'income-certificate'], // English
@@ -320,6 +321,7 @@ test('register validation, success cookie, duplicate 409', async () => {
   const r = await post('/api/auth/register',
     { name: 'User A', email: A.email, password: A.password, lang_pref: 'tanglish' });
   assert.equal(r.status, 201);
+  assert.equal(r.json.user.lang_pref, 'en', 'legacy Tanglish preference migrates to English');
   assert.equal(r.json.user.email, A.email);
   assert.equal(r.json.user.role, 'user');
   assert.ok(!('password_hash' in r.json.user) && !('password' in r.json.user));
@@ -357,7 +359,8 @@ test('login wrong 401, correct + me + profile patch + logout', async () => {
   const patched = await patch('/api/auth/me', { lang_pref: 'ta' }, { cookie });
   assert.equal(patched.status, 200);
   assert.equal(patched.json.user.lang_pref, 'ta');
-  await patch('/api/auth/me', { lang_pref: 'tanglish' }, { cookie });
+  const legacy = await patch('/api/auth/me', { lang_pref: 'tanglish' }, { cookie });
+  assert.equal(legacy.json.user.lang_pref, 'en', 'legacy Tanglish preference migrates to English');
   assert.equal((await patch('/api/auth/me', {}, { cookie })).status, 400);
 
   const out = await post('/api/auth/logout', {}, { cookie });
@@ -1002,8 +1005,10 @@ test('PWA shell, manifest, icons, robots, sitemap, meta served; source still hid
   assert.match(home.text, /property="og:title"/);
   assert.match(home.text, /name="description"/);
   assert.match(home.text, /theme-color/);
-  assert.match(home.text, /First open konjam time aagum/, 'boot wake-up message');
-  assert.match(home.text, /government website illa/, 'not-government visible at first open');
+  assert.match(home.text, /The first open may take a little time/, 'boot wake-up message (English)');
+  assert.match(home.text, /முதல் முறை திறக்க சிறிது நேரம் ஆகலாம்/, 'boot wake-up message (Tamil)');
+  assert.match(home.text, /This is not a government website/, 'not-government visible at first open (English)');
+  assert.match(home.text, /இது அரசு இணையதளம் அல்ல/, 'not-government visible at first open (Tamil)');
 
   const manifestRes = await get('/manifest.webmanifest');
   assert.equal(manifestRes.status, 200);
@@ -1031,7 +1036,7 @@ test('PWA shell, manifest, icons, robots, sitemap, meta served; source still hid
   assert.match(sitemap.text, /#\/privacy/);
 
   const health = await get('/api/health');
-  assert.equal(health.json.schemaVersion, 2);
+  assert.equal(health.json.schemaVersion, 3);
   assert.equal(health.headers.get('permissions-policy'), 'camera=(), microphone=(), geolocation=(), payment=()');
   assert.equal(health.headers.get('cross-origin-opener-policy'), 'same-origin');
   assert.match(health.headers.get('content-security-policy'), /worker-src 'self'/);
