@@ -3248,7 +3248,7 @@ function init(){
   initLang();
   renderChrome();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('/sw.js').catch(function(){ /* offline shell optional */ });
+    navigator.serviceWorker.register('sw.js').catch(function(){ /* offline shell optional */ });
   }
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault();

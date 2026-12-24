@@ -3,8 +3,8 @@
    NEVER caches auth/account/admin data or any write request. Personal data
    (checklists, trackers, reports, feedback) always needs the network. */
 var CACHE = 'sevaiready-v1.3.0';
-var SHELL = ['/', '/index.html', '/app.js', '/styles.css',
-  '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+var SHELL = ['./', 'index.html', 'app.js', 'styles.css',
+  'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 var CATALOGUE = [/^\/api\/services$/, /^\/api\/services\/[^/]+$/,
   /^\/api\/categories$/, /^\/api\/stats$/];
 
@@ -65,7 +65,7 @@ self.addEventListener('fetch', function (event) {
         return response;
       }).catch(function () {
         if (cached) return cached;
-        if (request.mode === 'navigate') return caches.match('/index.html');
+        if (request.mode === 'navigate') return caches.match('index.html');
         throw new Error('offline');
       });
       return cached || network;
